@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GhostPoet</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        .pagination {
+            justify-content: center;
+        }
+        .book-page {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        .sidebar {
+            border-right: 1px solid #ddd;
+            padding-right: 20px;
+            height: 100%;
+        }
+        .sidebar ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .sidebar li {
+            margin-bottom: 10px;
+        }
+        .sidebar a {
+            text-decoration: none;
+            color: #007bff;
+        }
+        .sidebar a:hover {
+            text-decoration: underline;
+        }
+        .content-container {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5 bg bg-dark">
+        <div class="d-flex justify-content-end mb-3">
+            <button class="btn btn-primary mr-2" onclick="changeLanguage('pt')">Português</button>
+            <button class="btn btn-primary" onclick="changeLanguage('en')">English</button>
+            <a href="../index.php"><button class="btn btn-secondary ml-2">Voltar</button></a>
+        </div>
+    </div>
+
+    <div class="container mt-5" id="title-page">
+        <h4 style="color: rgb(17, 22, 23);">Alma Grande no Meu País  - 1º Volume, © 2007</h4>
+        <ul id="chapter-list" class="list-group">
+            <!-- Títulos dos capítulos serão inseridos aqui -->
+        </ul>
+    </div>
+
+    <div class="container mt-5 content-container" id="content-page">
+        <h4 id="chapter-title">Capítulo Título</h4>
+        <div class="book-page" id="book-content">
+            <!-- O conteúdo do livro será inserido aqui -->
+        </div>
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                <li class="page-item"><a class="page-link" href="#" onclick="prevPage()">Anterior</a></li>
+                <li class="page-item"><a class="page-link" href="#" id="page-info">1/3</a></li>
+                <li class="page-item"><a class="page-link" href="#" onclick="nextPage()">Próximo</a></li>
+            </ul>
+        </nav>
+        <button class="btn btn-primary" onclick="showTitlePage()">Voltar aos Títulos</button>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script>
+        let currentPage = 1;
+        let currentLanguage = 'pt';
+        const bookPages = {
+            pt: [
+                { title: 'Alma grande no meu país', content: 'Alma grande no meu país,<br> Do registo de tudo o que fiz foi ser-te fiel na dureza. Na rocha fundida Pela solda líquida. A lágrima entornou-se física. E no meu rosto se plantou A ser as raízes de novos vales, Onde não mais haverá. Negrumes ideias e profundos males. Onde a vida fluirá em conversa, Lançada pelo meu olhar, de poeta, Num infinito grito arremessado. Feito testemunho da glória, de atleta. ' },
+                { title: 'Maravilhosa Maria do meu coração.', content: 'Maravilhosa Maria do meu coração. A distancia não significa esquecimento. É genuína a emoção, a saudade na palma da mão. Qual adeus breve, chorada a lágrima, feita bola de neve. Meu amor, minha vida, minha paixão. Afasta a dor sê vida, alegre. Tela a tua imagem. Em tons vivos. E que sejas um quadro digno. Onde o mundo se maravilhe. Vive, vive.' },
+                { title: 'Meu botão de rosa', content: 'Meu botão de rosa floresce, mimosa. Lentamente afasta os espinhos, depressa te tornarás charmosa. Inala o sublime, O amor, o verdadeiro perfume. Que sejas mulher de um grande esplendor. Com asas de condor ossas voar.Até, até ao infinito, Para me abraçar. ' },
+                { title: 'Angolano, filho de branco!', content: 'Angolano, filho de branco! Pintai o meu sangue Para que seja mais negro. Terminada a guerra. Bem vinda a Paz, Ouvir nesta terra, racismo! De ti não, verás que também sou capaz sentir do fundo do coração. O sentimento palpita. Neste livro da vida, O olhar tornado escrita.' },
+                { title: 'Angola nação em mim habita', content: 'Angola nação em mim habita, Alicerce profundo e estanque, Minha alma em ti acredita. E o futuro te edifica. Com a minha identidade, Ser gigante que fica. Prostrado à tua vontade. Crescer pela bondade, oferecer parte de mim, porque a tua caridade pedaço de terra e capim. Onde deitado te contemplei. Feito amante inebriado, Por ti tudo deixei Para ser teu aliado' },
+                { title: 'Eterno sou o momento', content: 'Eterno sou o momento. Na hora de partir, O desassossego atento com vontade de fingir. Na grandeza de sorrir o grito interior graceja, atrofiado, a chorar enfim me beija. Qual amante amargurado na partida anunciada o rosto envergonhado e a voz silenciada.' },
+                { title: 'Grandioso ventre que me geraste,', content: ' Grandioso ventre que me geraste, Tornado o homem que sou Leito que sempre amaste, Razão grandiosa que sempre te acompanhou, Em silêncio raramente o reconheci, Aqui em papiros maduros. Filho eterno e teu, Em lutas longínquas, ao encalço de novo futuro, Para que hoje e amanhã. O orgulho seja uma constante, Uma gloriosa façanha. Em jeito de um infante.' },
+                {
+                    title: ' Minha glória ser!  ', content: 'Minha glória ser! Chorar a dor do mundo, Aqui neste arauto límpido sujo- o também com a minha tristeza, abraço as palavras em jeito de conforto que nunca me deixam cair morto, No chão da tranquilidade. Peço ajuda ao silêncio e recebo uma suave brisa, Acarinham - me a face sulcada as lágrimas quentes e vulcânicas em erupção, Das entranhas profundas da minha alma. O grito, a dor do mundo em jeito de suplicante oração ' },
+                { title: 'Ficarei registrado como sagrado ', content: 'Ficarei registrado como sagrado sem estatua em monumento, somente em compêndio relembrado, Pelas vozes do momento. A ousadia de me ler. será dos que almejam. Além onde se quer ser. Genuíno futuro, sejam. A razão da memória, dos filhos e netos, A sua pujante glória. Hereditários e fecundos fetos ' },
+                { title: 'Acordo a meio da noite', content: ' Acordo a meio da noite em pranto de alma profundo, em jeito de gigante açoite, Bate-me e fico mudo. A humanidade em silêncio. Ignora, ao passar, As labaredas de incêndio a crepitar no inocente olhar. E eu, amarrado à minha vontade. Ainda não consegui desprender, a angustia e a sinceridade dos que olham a socorrer. Em súplica últimas Vozes roucas soltam, gemidos contorcidos na cama de rua que matam.' },
+        { title: 'Apetece-me chorar!', content: 'Apetece-me chorar! ' },
+        { title: 'Aceito a tristeza', content: 'Aceito a tristeza, que a vida me oferece, dentro de si existe beleza. Quão tamanha que me engrandece. Em suas grades. Encarcerado o rosto do silêncio, espelho meu de odes folhas soltam a vida do compêndio. Obra literária impressa. Em letras maiúsculas, Que nunca se lançaram na pressa. De serem apóstolas. Ditas vozes de mim. Gemem em jeito menino, Escolhido por fim. Na capacidade de ser, genuíno. ' },
+        { title: 'Foi em dia trinta', content: 'Foi em dia trinta. As escrituras reescritas, sangue transformado em tinta, pelas mãos dos Jesuítas. De teu ventre saí último, Exasperada gritaste, Pela hora maldita o primeiro. A tombar na luta que criaste. Razões incógnitas de viver. Diferente jeito a crescer, Teu filho eterno a ler o  poema que te fez ser. Com um único lamento. Ter-te amado em silêncio.' },
+        { title: 'Fadado destino que me criaste em guerra de seis dias', content: 'Fadado destino que me criaste em guerra de seis dias, nesta arena me lançaste ainda jovem e já sofrias! entretanto as letras de fogo foram balizadas no revólver, a nação em gozo disparou sem as devolver. O notário não as registrou perderam-se em corpos incógnitos, e fizeram da criança que chorou órfã mergulhada em pirolitos. Com falta de ar, aos gritos. Acordou a noite fria e escura, e aos seus irmãos ainda aflitos. Permeou a sensatez e a ternura.' },
+        { title: 'Existe um quadro por pintar', content: ' Existe um quadro por pintar, Nele figuro eu e tu, ainda não sei se te vou amar mas o teu sabor anseio cru. A pitada de veneno o tempo oferecer-nos-á, até o momento de inferno não faltará. As cores intensas da vida vermelho pimentão de contentamento, negra paixão comovida beijos doces de sofrimento.' },
+        { title: 'Ignorei os sinais', content: 'Ignorei os sinais, Proibido continuei a transgredir, Brinquei com a lei da vida e a natureza tornou-se isenta. Só, defronte da única certeza as portas estão abertas para entrar, espera-me ansiosa a morte para ser eterno a escrever. E, criança, não poderá brincar mais!' },
+        { title: 'Sou o reflexo de tudo quanto a vida me ofereceu', content: 'Sou o reflexo de tudo quanto a vida me ofereceu, um corpo devoto e mudo estendido sereno num museu. Pela boca do instrutor e em voz timbrada e pautada, a razão de todo o meu fragor a de sorte da minha bela amada. Desterrado na ilha comunitária ardem outras mil almas, a servirem à lava, a indumentária feito alimento e fermento às chamas. Expelidas em cor negra e vermelha as predilectas do inferno, em timbre de ordem a mortalha cinzas e pó de inverno.' },
+        { title: 'Os navios atracam no meu porto', content: ' Os navios atracam no meu porto, a cobrança aduaneira reparte o dízimo em direito de um morto. Com o passaporte guardado no bolso do fato, anseia o momento de partir, à vida, em veloz jacto. Dividir em duas metades o dia e oferecer o sol, ao longo de infinitas herdades a noite estender as estrelas e seu rol. E a lua ficar solitária a iluminar a minha visão, um dia composta lendária em pauta escrita pela própria mão. O movimento da ideia, ficar registado em todo o lado e o mundo bradar com a boca cheia, também não vou ficar calado!' },
+        { title: 'Espero que estas palavras consigam atingir o alvo', content: 'Espero que estas palavras consigam atingir o alvo, e tomem a direcção das lavras para soltarem as amarras do povo. Séculos preso à vontade alheia torne a ser independente, e que possa nadar em onda cheia para ser único e diferente. Livre em pensamento tenha a opção de escolher, o melhor momento sem obrigação de recolher. Faça da sua oração eterna melodia aos ouvidos, na voz dos seus a canção para os manter unidos. Com glória e emoção siga com respeito, com atitude e ambição lime o seu próprio defeito. Para ser registo eterno sorria com naturalidade, e com a força de um enfermo viva com intensidade. ' },
+        { title: ' Sentado ao lado do povo', content: 'Sentado ao lado do povo inalo o suor dos séculos, puro sofrimento novo entranhado nos meus tentáculos.Sensível às impurezas retraio-me ao contacto, já desgastam as incertezas pela dúvida do meu olfacto. Certo estou em ser reconhecido pela cor, o povo vai-me ler e a cantar-me de cor. Bradará aos continentes a razão da existência, soltos amigos contentes a brindar a inocência. A vida na mais sublime elegância de dança eterna, pura, em jeito de infância à luz de caverna.' },
+        { title: 'Lembro-me do acto de contrição', content: 'Lembro-me do acto de contrição, Ou melhor, do seu momento na missa de domingo, e a emoção de mentir ao bater no peito. Mea culpa, mea culpa, da vida aceito o ferro, não tenho, nem nunca tive desculpa por ser burro e bater com a cabeça no erro.' },
+        { title: 'Os dias passam pelo meu olhar', content: 'Os dias passam pelo meu olhar e os rios correm a chorar, as dores alheias deslizam pelo chão e o lençol estende-se no meu coração. Sorrateiramente em silencio suplicam e em desespero com a mão indicam, humanidade caminhas cega e solitária e triste é ver-te em seca arbitrária. A tua fraqueza é desmesurada na corrida atropelada de cotovelos, com deademas ficas timbrada feito registo eterno de selos.' },
+        { title: 'Na festa das crianças coroadas (Natália Correia)', content: 'Na festa das crianças coroadas (Natália Correia), a minha eleita rainha, de alto trono, as ilusões tresmalhadas recolhida a chorar sozinha. Na ânsia estende o ceptro da vontade e após bradar ao universo, os sete céus enviam em orfandade. A ideia de seu pai em verso.' },
+        { title: 'A deslizar pelas artérias, sangue rarefeito ', content: 'A deslizar pelas artérias, sangue rarefeito sugado das entranhas de um divino, que na angústia se sentiu aliviado, aceito. Ser o próximo ceptro em altar dos sacrifícios, resumido a um vício de corpo estendido sobre um cepo. A observar o cinismo da multidão, Em gritar-me da má sorte quando antes desejava fritar de morte.' },
+ 
+
+
+
+
+
+
+
+
+        { title: ' Parti a vida em duas metades', content: ' Parti a vida em duas metades, uma ficou na lembrança, a outra, o destino reclamou em jeito de pátria e herança. Assim dividido em duas verdades uma feito mentira e abandono, a outra em abono da ambição, prestou-se em realizar o sereno sono. E, justiça seja feita, o mundo agrediu em agradecimento ao incerto, mas o seu esplendor brilhou e sorriu na altitude das atitudes de coração aberto.' },
+        { title: 'Lágrima, porque congelaste o canto? ', content: ' Lágrima, porque congelaste o canto? Foi a aridez soprada pela minha voz! As cordas musicais em pranto gemem e vomitam sobre nós! toda a angústia em barca de papel a flutuar sobre lágrimas de mel! a aboreadas pela boca comunitária nos congressos de fome e malária! As vacinas perdem a validade pela demora de decisão e vaidade!' },
+        { title: 'Entre as milhares de palavras existe uma que gostava de ouvir', content: 'Entre as milhares de palavras existe uma que gostava de ouvir, teus lábios não conseguem decifrar o código enviado e pronunciar a sorrir, amor, somente o infinito poderá enviar um mensageiro que consiga, beijar a bandeira que será a filha de uma nação pródiga.' },
+        { title: 'Tenho pena que o mundo não tenha tido tempo de conhecer', content: 'Tenho pena que o mundo não tenha tido tempo de conhecer, o melhor de mim ficou mudo caiu o pano ao entardecer; O sol escondeu-se, tímido. Não mais brilhou na atmosfera, somente em registo límpido nos papiros da próxima era.' },
+        { title: 'Serei deus da tormenta feito gigante sofredor!', content: 'Serei deus da tormenta feito gigante sofredor! esta terra não me aguenta nem entende o grau da minha dor. Sou tudo e de todas as conchas à beira mar, o olhar de diferentes modos as lousas por cima do meu sepultar. Porque consigo ouvir os gemidos e a dor distante a chamar, a minha alma pertence aos sofridos que não conseguem chorar. Sou filho de um adeus, caminhar em direcção ao reluzente esplendor, onde me espera um novo altar Deus a estender-me o seu amor!' },
+        { title: 'Sou brilho de um ingente perdoar', content: 'Sou brilho de um ingente perdoar que se soltou do profundo sepulto, sei que consigo com estas asas voar e subir a um novo posto sem sombra de vulto. A morder os meus calcanhares qual negrume passado, que se acha detetive a ditar ordens futuras em cambaleantes bares, que se despenham na lucidez do declive. A pensar em subidas de patentes no regime de ofertas governamentais, feito oferendas de peso, que os torna doentes da coluna cerebral, a gritar lancinantes ais!' },
+        { title: 'Pensava eu que chorava por esta terra', content: 'Pensava eu que chorava por esta terra, mas não, a terra é que me grita por amor, anseia trémula que em voz alta berre a provoque aos desatentos o seu fervor. Os abane como arvores de juíze para que deixem cair as vaidades do poder, que podres males provocam às raízes nas profundezas do olhar.' },
+        { title: 'Escrevo ao som de flautas e violinos', content: 'Escrevo ao som de flautas e violinos em lauda de remoinhos e ilusões, sou novamente o homem com o olhar de meninos que não tem receio de ir aos trambolhões. A terra é macia, suas mãos amparam-me a queda, caso parta uma perna, não faz mal, é preciso sentir bem de perto a dor em jeito de oferenda, para que da próxima consiga a tempo fugir. Escrevo sempre com uma lágrima escondida no canto do olho, o receio em ser a ama de todas as dores evita o trabalho. E a responsabilidade de representar com tristeza no palco do rosto, qual actriz de cinema em filme de ação, amar a sua natureza e rir com o desconfortante lema. Rolar com vontade de parar.' },
+        { title: 'Somente a minha filha', content: 'Somente a minha filha, o diamante reluzente em descoberta no ventre de sua mãe, a famosa ilha. Desprendida em solta alegria rodopia plena em ser a menina de seu pai, a sua luz do dia.' },
+        { title: 'Sonho pleno na ânsia ser', content: 'Sonho pleno na ânsia de ser o momento puro em amor no contentamento querer ir e procurar uma réstia de sabor. Ainda não decifrei o código, as estrelas do infinito escondem o segredo por baixo das pedras, e algumas em toneladas de granito impelem a minha força a elevar-se, deveras!' },
+        { title: 'Reconheço o cheiro da terra', content: 'Reconheço o cheiro da terra que um dia me há-de cobrir, o manto aconchegante da nova era as plantas coloridas a florir. E eu, sob o altar do universo irei criar, um novo movimento irá descer em forma de verso e ao tocar no íntimo, o sentimento, em precipício pleno e forte conseguirá desfazer a dúvida, e eu tombarei mais para norte porque lá precisam de mim em vida!' },
+        { title: 'Eu que choro os meus pela distância', content: 'Eu que choro os meus pela distância prostro-me aqui nesta hora maldita, a gozar os sonhos de infância na tentativa suprema da escrita. Dou a cara por Deus a pensar ser um dos mensageiros, sendo entre os milhares de ateus o último dos primeiros. Choro sem razão aparente, Sofro as dores alheias e no fundo figuro, sou diferente, sinto-as também minhas e cheias. Só rebentam na minha face quando a timidez vence a vergonha e aceita o desafio da espada em lance, o corte, a perfuração, que dor medonha!' },
+        { title: 'Falem-me de Angola e eu choro', content: 'Falem-me de Angola e eu choro, ainda a pedir esmola ó mundo, não me demoro. A desolação chama-me sem volume perto de si existe outro consolo, as artérias apertam-se, e em queixume, congestionadas bloqueiam o solo. O crescimento sustentado fica parado e suspenso no meu olhar, à espera que o próximo alado em geração futura, fruto do meu amor. Saia da câmara escura e continue a senda de seu pai, com ornamentos e textura em caminhos novos vá. Alertar o universo, os homens andam a dormir, Em excesso reduzem o espaço, doidos pela ganância a fugir de um confortante e terno abraço.' },
+        { title: 'Falem-me de África ', content: 'Falem-me de África e a minha alma chora, ainda a pedir esmola em táctica, ó mundo, a fome dispara. A tua letargia é a munição, á bala silenciosa que mata, o som da dor da população! dor que se ferra no íntimo, a cortar como um ferrão de escorpião, uma vez o suficiente para sangrar. O coração secreto, espião, Que tudo vê e nada informa neste dia desfalece em comoção. ' },
+        { title: 'Fico eu, ficas tu, ficamos todos', content: 'Fico eu, ficas tu, ficamos todos Prostrados ao silêncio e mudos, Não conseguimos balbuciar as palavras em regime glaciar. O ADN da alma congelado, a nova geração não imagina a dor do mundo inacabado transportada em nuvem genuína. Pena é só chover em determinado Térreo espaço, sem que a defesa em natureza tenha tempo, minado O olhar ausente na tristeza. Na ânsia de explodir, a sorrirem rebentam no meu, teu rosto, estilhaços e crateras a abrirem as fronteiras de um enorme desgosto. ' },
+        { title: 'Fina-flor do paraíso genuína pétala de ouro', content: 'Fina-flor do paraíso genuína pétala de ouro, eu de cobre no prejuízo, debaixo de latão é onde moro. Amparo a chuva em balde e bacia e como os restos, nos contentores, por vezes encontro umas tiras de vazia, a matar a fome, sim senhores! é preciso dar um rosto um nome, todos têm, à nascença, o meu é cara de fome e o teu? Tem semelhança!' },
+        { title: 'Meio Angolano há quem me chame', content: 'Meio Angolano há quem me chame, como um boneco de verdade creio ser, a nova era que ame inteira, a dimensão de toda a herdade. Nas frutas maduras, os engenhos, no cultivo da voz, os rouquenhos.' },
+        { title: 'A minha bicicleta ficou partida', content: ' A minha bicicleta ficou partida na descida íngreme, aos trambolhões, a viagem deste modo interrompida e no corpo da alma, uns meros arranhões. Nada que o tempo não cure com um curativo de sensatez, a estancar o sangue que perdure no interior de tanta viuvez. Culpa de quem? O universo assim se fez e pouco mais há a não ser sentar-me, dizer olá e escrever a vida em forma de verso. Sempre com a intenção de um dia o corpo sepultado, Em memória ser recordado nas estantes da nação. E que as canções encontrem a melodia para o mundo perceber o significado, A mensagem seja decifrada pela alegria e nada mais, senão o desejado' },
+       
+       
+        { title: 'Ó, meu doce, meu docinho', content: 'Ó, meu doce, meu docinho, Não sei como consigo viver distante, sem o teu carinho. O meu único conforto é saber, Que serei eterno em memória, Estás ainda a crescer. Em idade adulta, a distância irás perceber de uma forma mais justa.' },
+        { title: 'Ser poeta é ser alimento', content: 'Ser poeta é ser alimento, Alma da humanidade, Que em ignorância ou fingimento abandona a sua condição de unidade. Os seus gritam e eu berro, Para, com os pulmões cheios, Talvez consiga ser o enterro no altar dos alheios. E à mesa, em agradecimento ao Senhor,  Tenha  pelo menos um brilho no olhar, por ter no prato da vida todo o amor que faz com que seja possível caminhar. Em direcção ao esplendor, Onde jaz em festa a sociedade do novo rumor,  Onde figura a descoberta.' },
+        { title: 'As lembranças que esqueci', content: 'As lembranças que esqueci Suspensas no tempo à espera, Que surja o novo império, a esfera a rolar sobre um manto de cetim. Para que possa finalmente estender sua preguiça e clarificar as lacunas da mente, por que não conseguiu ficar? Por que fugiu das amizades? desde novo distante no desejo ardente de sabedoria, tenras idades ao alcance na atmosfera, em arpejo. As saudades, essas, ficaram registadas  na autenticidade das vidas simples, salvos próprios nas vivências dadas. E confortados seguem acordados, em cada novo dia a manter o equilíbrio dos embriagados' },
+        { title: 'Senhorinha, Senhorinha', content: 'Senhorinha, Senhorinha, Por que andas tu à roda da tua mãezinha? A pedir um doce em feitio de sombrinha? Ou uma atenção especial pelo feito de andorinha. Que poisou no teu desenho, a circundar o ninho dos filhotes? ao ver todo o empenho não pararam de dar pinotes. Mariazinha, Mariazinha, Por que andas tu a brincar na cozinha, a desenhar um bolo? para mostrar ao Papito aquando da viagem do Lobito? sim, minha filha, desenha o mundo, as casas, as flores, os amigos, as cores do arco-íris profundo. Os momentos passados na eira dos coelhinhos, ao lado da avó nas tardes soalheiras, nos balouços ao lado dos teus paizinhos.' },
+        { title: 'No meio do mato assobio', content: 'No meio do mato assobio e dir-te-ei como me chamo, irmão de armas, meia vida em luto o futuro é o novo magnificente amo. Reconstruir o mundo começar por acordar, evitar viver em sono profundo a noite só necessita de umas horas para respirar. Lugar às balas tracejantes as vias dos abraços, unidos como antes a definir os traços.' },
+        { title: ' Na noite em sepulto', content: 'Na noite em sepulto ouvirei as vozes do povo, a bradar o verso mais astuto que em precipício voou novo. Registo da memória a sina, a minha insónia, que infinitamente procurou a glória e o olhar concordante da História.' },
+        { title: 'Cobarde ao desviar o olhar!', content: 'Cobarde ao desviar o olhar! Migas por um pedaço, Atenção que caminho descalço. Não coloques nenhuma moeda de vidro, Porque ao passar posso cortar a respiração, por vezes a soluçar. Envia em código morse a mensagem indecifrável, uma "batemática" variável.' },
+        { title: 'Que mal tenha feito a Deus', content: 'Que mal tenha feito a Deus e às leis do universo, para encontrar-me num distante adeus a escalar as odes de um infinito verso? a tingir as montanhas das façanhas e abraçar a imensidade do silêncio, na mais profunda das entranhas em introspecção chorar o convénio. Tentar perceber as razões que levaram quebrar as barreiras, entender a natureza das ilusões e acender novas fogueiras. Para a alma se aquecer, confortada, recolher as cinzas colocá-las dentro de um pote e ao céu as lançar em premissa. Para que, bem do alto, Deus finalmente inale a angústia e tussa sobre Zeus, o vírus que consome a humanidade, a mentira feito hóstia.' },
+        { title: ' Fecho os olhos e desejo', content: 'Fecho os olhos e desejo defronte a uma tela,  ser o pintor e em jeito de beijo conseguir transmitir luz à vela. Navegar pelas ondas do imaginário, suster a respiração, mergulhar num novo universo e no final, já ancião octogenário, saudar a juventude pela ânsia de um suave verso.' },
+        { title: 'Ó espelho, não te reconheço', content: 'Ó espelho, não te reconheço, o reflexo que vejo está longe da genuinidade de um beijo. Imagem pura, onde te reflectes? o  teu rasto segue como um cometa a milhares em distância deste planeta. E onde realmente sinalizaste o sossego? Envia através de uma estrela um raio de luz para iluminar esta cela. Está escuro, cega a alma não decifra nas entrelinhas, verdade e mentira em cruzadas de sangue e ira. Verdade sofres pela lealdade, mentira pela dimensão, o espaço conquistado é pura ilusão.' },
+        { title: 'Tempo fui primeiro em quase tudo', content: 'Tempo fui primeiro em quase tudo, Hoje o último da sala e atento à ideia renunciada em jeito de aula. Prende-me, o manto de veludo sobre os meus ombros, leve alento que me acorrenta nesta jaula. Sem conseguir desenlaçar o nó, menino a aprender a calçar as sapatilhas e desarmar da vida as novas armadilhas.' },
+        { title: 'Cara amiga Marly', content: 'Cara amiga Marly. Existem momentos na vida sem explicação aparente, que por mais sofrida não se sente de frente. Partiste em silencioso corcel nas mais variadas despedidas, desatento e egoísta na minha condição Pantagruel ignorei-os a todos, os lamentos e as tuas medidas. Não consegui despedir-me de ti, nem chorei uma única lágrima e agora, após uma década vi a falta da tua singela alma. Tenho saudades da nossa inocência, aquando dos nossos encontros, a ponto de desejar partir em demência. Mas a vida ainda precisa de mim, mais um punhado de anos e estaremos juntos a dobrar os panos. Nas quermesses e nos arraiais voltaremos a dançar e plenos seremos luz, concordais?' },
+        { title: 'Ainda sem perceber a condição humana,', content: 'Ainda sem perceber a condição humana, Por vezes caio em descrédito e racho ao meio a lenha que colocam na fogueira. Ignoro que a acendem para mim e sorridente evoco em sabedoria o meu latim, mais condimento para a panela. O povo a saborear com uma pitada de jindungo logo pela manhã em jejum e energéticos apressam-se a estender a passerelle. Vermelha paixão da vida, apesar de ainda não perceber a diferença da tonalidade suave e a minha presença.' },
+        { title: 'Reconheço em mim uma grande falha', content: 'Reconheço em mim uma grande falha, afasto-me da multidão, a sociedade absorve imenso, sinto no ar uma muralha. Onde posso repousar! Serenar o mundo e repintar a minha ilusão. Tudo está desfeito, os continentes jamais conseguirão se juntar. Em choro e angústia as crianças em inocência continuam a tentar e, no meio delas, por vezes distraído, encontro o sossego, a elegância. Sinto tudo imperfeito e no seu devido lugar, sem preocupação em mudar, tudo brilha sob o meu olhar. São as lágrimas da humanidade que de tanta guerra e sofrimento, tornaram-se meninas da orfandade. Feito bolas de fogo nos canhões disparadas contra a minha vontade, sou a alma a dar corpo às combustões, da nova prosperidade...' },
+       
+       
+       
+       
+       
+       
+        { title: 'Canso-me a conseguir', content: 'Canso-me a conseguir, O que para os outros é tudo para mim é um manto de veludo. Um pano a cobrir o rasto, não querer ser o que os outros desejam, minha alma ignora tudo o que despejam. As lavagens de cérebro existem mas não em mim, na pocilga que viva quem quiser, prossiga. A minha procissão vai a meio, na ânsia desejo novamente ser o primeiro, filamente sobe, paizinho, a este candongueiro.' },
+        { title: 'Em pouco tempo de lucidez ', content: 'Em pouco tempo de lucidez deixo-me cair na embriaguez e, por muito que beba, o copo encontra-se sempre cheio. De pensamentos, ideias, projectos, Ilusões e puros afetos. Sou um alcoólatra dos pensamentos, tento partir o corpo à alma mas não consigo, é maior que os fingimentos que procuram os gemidos da trama' },
+        { title: 'A inocência encomendou', content: 'A inocência encomendou, a fase adulta bruta entoou, a melodia não foi a que se queria retendia-se uma que em tempos se ouvia. Com sons de harmónica e acordeões, aqueles que se ouviam nos arraiais, depois das romarias, nos aldeões aquando da subida do bacalhau, lembrais? também eu subi na esperança de lhe tocar, mas o sebo era tanto que a areia no corpo não permitia lacrar as unhas no cepo. E no final, alguém mais pujante de braços lá conseguia a proeza perante a plateia, em aplausos de mão cheia. Dava gosto ouvir a gaita de foles nos beiços dos músicos, que não folgavam para gáudio de todos os que dançavam. Ao levantar a poeira, a sede lá ia, com uma mini e uma bifana, verdade que me chamavam Libânia.' },
+        { title: 'Ó consciência, por que bates à porta? ', content: 'Ó consciência, por que bates à porta? a minha ideia é negar-te a entrada, todos te recusaram e na mentira absorta se circunscreveram, não tens outra arcada? a tua passagem por essa porta, significará que serei conivente e, perante as corjas, uma ave morta. Não sei se devo abrigar-te em meu leito, contigo procurar outros sinais e encontrar um que seja a jeito. Na medida de um alfaiate, assente pleno na alma e consiga, desprendido, desviar-me ao abate.' },
+        { title: 'Para tudo há uma conclusão?', content: 'Para tudo há uma conclusão? não, não quero a estagnação, prefiro partir ao meio a ilusão e ficar eterno na dúvida do que roer os seus ossos no chão. Não, não me estendam a mão, porque sei que amanhã terei de pagar com um milhão. De créditos e dívidas já a minha alma tem o suficiente, que nem mil vidas chegam para liquidar o que devo às outras perdidas. Sempre vai ser assim neste constante namoro? ó ideia dá-me o divórcio mesmo antes do eterno casamento. Ó será que já fui apanhado nas redes da tua ilusão? sabes que nunca te darei filhos esses só o passado, avô do futuro isolado. Nem andarei contigo em passeios pela avenida, nem te pronunciarei perante o mundo, viverás dentro da minha alma iludida e nunca sairás do seu coma profundo. Permanecerás eterna na desorientação, o meu esforço será sempre pouco, trazer-te a este mundo de cão, onde se sobrevive, só se fosse louco!' },
+        { title: 'O mundo nasce em mim e morre a cada momento', content: 'O mundo nasce em mim e morre a cada momento, é a minha incapacidade de o reter e faze-lo uma parte do fim. É a minha natureza, tudo passa e nada me pertence, apesar de tentar agarrar, tudo me escapa. Como se em águas lodosas a escarpa virasse uma serpente, sou a transformação em figura de gente que está sempre distante. Sempre a partir, sempre a chorar, sempre a renascer, sempre a perder, sempre a crer, sempre a tentar evoluir! sempre a criar, não uma filha como deveria ser, mas uma outra menina que habita na minha enigmática ilha. E que faz de mim pura negligência nas dores do próprio intelecto, com os cancros precipitados em urgência.' },
+        { title: 'Gostava de tudo me lembrar', content: 'Gostava de tudo me lembrar, mas como poderia se estive sempre a fugir? as minha memórias são ténues. Assim perpasso, esquecido pela ausência daquele confortante abraço, nas tabernas a afagar as mágoas com o bagaço! gostava de rever aos rostos dos amigos que esqueci, mas como poderia se os estive sempre a apagar? as minhas histórias são sirenes. Assim percorro atrás da sua frequência, daquele futuro baço nos arraiais a dançar as inocências em embaraço.' },
+        { title: ' Gostava de viver, 24 Sobre 24 momentos', content: 'Gostava de viver, 24 Sobre 24 momentos para agarrar todos os estados de alma, que morrem à porta dos sentimentos sem serem registrados como autênticos. Gostava de viver, 24 Sobre 24 fotogramas e  registrar todos os movimentos da alma, representados em palco na fase mais íntima do espectáculo.' },
+        { title: 'Fui um poeta em potencial', content: 'Fui um poeta em potencial que abandonou a condição de criar, para dar uma oportunidade existencial que à vida se mostrar. Após uma década a escolha recaiu de novo pela criação, em abono da infinita emoção que ferve nas veias da inclusão, prostei-me à sua sepultura. Na tentativa de regar a terra e salvá-la da sua secura, choro as lágrimas férteis para alagar a maldade e aniquilar os répteis. Que obrigam a vegetar suspensos ao nada e ser os eternos chupetas, que só tem direito a um rebuçado na quadra após terminada.' },
+        { title: 'Três paixões de que sofria', content: 'Três paixões de que sofria sepultei com um manto suave, outras três ficaram em tom grave, a minha mãe, irmã e filha. Ambas em seu discurso ralham as suas preocupações, pela continuidade das ilusões e das minhas figuras de urso!' },
+        { title: 'Sei que vou ter saudades', content: 'Sei que vou ter saudades do café curto na Nilo e do desassossego ao pedi-lo. Das zungueiras na rua, a pregar o seu peixe e ninguém que se queixe. Sei que vou ter saudades desta gente simples a sorrir que não tem vergonha em pedir. do olhar em respeito, sim tio, sim paizinho, sempre com o seu carinho. Sei que vou ter saudades de muito mais, de tudo o que o corpo negou em luto. Mas não faz mal, a alma ficará registada na voz de quem a quiser cantar.' },
+        { title: 'Não admito que alguém me critique', content: 'Não admito que alguém me critique, não sabem de que matéria sou feito, se predicado ou sujeito a língua planetária que o justifique. Se quiser ao tribunal indique o real da minha acusação, ao advogado comunique que não preciso da sua proteção. Em defesa maior virá outro réu, pela indicação do futuro no meu próximo habitat, o mausoléu. ' },
+        { title: 'A maior homenagem que me podem fazer ', content: 'A maior homenagem que me podem fazer não é ler-me em silêncio e sim cantar-me em jeito de grito, para que a voz consiga abrir o infinito e me libertar, estou aflito. Sempre foi a minha condição, afastar-me de todos e recolhido criar a pura ilusão! porque nela consigo ser o infante, em galope pelas palavras  a saltar sobre os pensamentos. Como se fossem obstáculos que se contornam por maus presságios, declamados pelos actores em estágio nas firmas profissionais dos espectáculos.' },
+        { title: 'Louvo este povo que conseguiu preservar a terra', content: 'Louvo este povo que conseguiu preservar a terra. Não fui eu, cheguei depois na tentativa suprema de o dignificar, caso consiga, permito que encerre o meu olhar e sobre mim o seu manto, para aconchegar a minha habitação e relembrar-se de quando em vez, que fui tardio, mas filho da nação.' },
+        { title: 'Esperança sagrada, mãe cheia de graça', content: 'Esperança sagrada, mãe cheia de graça, meu anjo da alvorada e da madrugada, grandiosa mulher, minha amada, a luta te suou e fez mais desejada. Minha confidente bem dita não receies o meu silêncio, a alma por vezes se agita na distância de um beijo. Se existem momentos perfeitos um deles és tu.' },
+        { title: 'Cegamente perdido numa caverna escura', content: 'Cegamente perdido numa caverna escura, o mundo feito meu latido lancinante de loucura. Sem ecos a vibrar e trazer um som de esperança. Fico a sonhar como seria a dança. E que ritmo traria caso surgisse neste instante, certamente sofreria pela ausência de uma voz cantante.' },
+        { title: 'A minha princesa rodopia', content: 'A minha princesa rodopia como uma boneca, ao som da melodia choro pela certa! acredito na sintonia, o coração sangrado não é desejo do bem amado. A minha boneca dança em jeito de menina, despida de tonalidade a tela mágica e genuína, que teima ser verdade num mundo de adivinha, Pura ilusão ou uma esperança?' },
+        { title: 'Sonha-me, meu amor, mesmo que seja em regaço de dor', content: ' Sonha-me, meu amor, mesmo que seja em regaço de dor, mas sonha-me, beija-me com a tristeza no teu olhar e faz-me ser o teu altar, sem cerimónia de ajoelhar, prostrado em agonia a mal dizer e a escrever. Sonha-me, meu amor para provar o teu sabor, num fio de teia ilusionista onde possa perder a vista e  partir em demência, própria de um moribundo que se acha veia genuína, escasso artista no mundo.' },
+        { title: 'Despido de tonalidade', content: ' Despido de tonalidade, Pincelo este olhar sem a frescura e a pujança da jovialidade, que sempre me tentou acompanhar. Por razão desconhecida arrasto-me numa tentativa suprema, sair de cena, nem de frente e muito menos pela saída de emergência. ' },
+        { title: 'Pela minha salvação', content: 'Pela minha salvação, ignoro a revolta e aceito de coração o abrir de uma porta. Qual? Não importa somente um florir, um sorriso aberto para que possa entrar. Juntos novamente a sonhar e periclitantemente sermos unos, num grito de alegria partilhar sem letras, os sonos profundos. Aconchegados pelos filhos num gesto de ternura. Suave aroma a salvar-nos dos trilhos da profunda loucura. ' },
+        { title: 'O meu pai voltou de Angola', content: 'O meu pai voltou de Angola e trouxe-me um apito, ao soprar esvaziei o meu coração aflito e em gratidão ofereci os meus brinquedos. As crianças não terão de pedir esmola, para poderem brincar no caminho e partilhar com os amigos da escola. O meu pai foi-se embora e levou o meu sorriso, no rosto, a criança não chora. A lembrança sugere a saudade e no momento, recolhido, um grito de verdade mora.' },
+        { title: 'Tudo está em vias de extinção', content: 'Tudo está em vias de extinção, os amigos, os irmãos e as danças que aproximavam o coração. Não sei se vou a tempo, as horas levaram o momento. Tudo está partido e o olhar no vazio esmorecido. Só me resta ser ilusão e plenamente sonhar, que ainda sou embrião. Capaz de renascer, a criança afogada do ventre sagrado, que por negligência, em circunstância, esteve a escasso sepulto ser terra, e eu luto.' },
+        { title: 'Órfão pela tristeza', content: 'Órfão pela tristeza. Incapaz de nivelar a minha grandeza. Sou assim por natureza o choro transbordante. As cachoeiras incapazes não apagam as asneiras. Seguem pelo rio e matam, a sede impura. Beberricada pela inocência nas margens da ignorância.' },
+        { title: 'Mundo, falta-te o diálogo para seres aconchegado', content: 'Mundo, falta-te o diálogo para seres aconchegado. A concha partida não serve de nada. Nem para navegar no meu olhar. Apesar de transbordar não me consigo salvar. Sem ti, afundo-me e fico quieto. As ondas levam-me a acostar num lugar incerto. E nessa praia incógnita finalmente encontro-me em resposta!' },
+        { title: 'Meu amor estou cansado', content: 'Meu amor estou cansado, não consigo contar-te uma história de encantar, és tu que inventas uma esperança ao adormecer nos teus braços de criança.' },
+        { title: 'Gostava de continuar a escrever  ', content: 'Gostava de continuar a escrever  desta forma escorregadia, ser lodo e em mote absorver a ideia da minha alegoria. Gostava de tantas outras coisas, que nem mil vidas caberiam sob as minhas loisas. Um jarro com águas verdadeiras, para que pelo menos uma vez, pudesse regar as minhas doideiras. Que de tantas vezes podadas nunca deram bagos de carinho, somente um vazio sem mãos de fadas a tecer um confortante ninho.' },
+        { title: 'Se navego pelas ondas de um mar na direcção de um sonho tentado', content: 'Se navego pelas ondas de um mar na direcção de um sonho tentado, é na esperança de não deixar ficar o melhor de mim sepultado. Se grito palavras lancinantes a um destino inacabado, é pelo desespero de ouvir no universo, o meu eco abafado.' },
+        { title: 'Gostava que todo o poema fosse um hino ao amor', content: 'Gostava que todo o poema fosse um hino ao amor e não uma estrela de cinema a representar o esplendor. Gostava que o seu mistéria um dia fosse desvendado e eu encontrasse a sério o  meu melhor lado. Para que a partilha em sentido, com a minha filha nunca sofrido, tido. Num sorriso de criança a esperança e num passo eterno de dança declarar-me com confiança.' },
+        { title: 'Afinal o que escrevo', content: 'Afinal o que escrevo nada tem a haver com poesia, somente uma ilusão que transcrevo pela minha constante teimosia. Tento ser, mas não consigo atingir o patamar altivo dos poetas, em pedaladas lentas persigo as palavras a fugir das letras. E na curva mais apertada espalho-me contra os arbustos, ao acordar vejo isolada a ideia embriagada aos soluços. Feito motor gripado que teima deixar ficar mal, o senhor doutor desconsiderado pelas palavras do jornal.' },
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+        { title: 'Podem mandar-me prender', content: 'Podem mandar-me prender, mas estarão a encarcerar as mil almas abandonadas, que em mim vivem inquietadas. A reclamar humanidade aos povos, num grito de desespero, assim como a humildade de neste dia poder dizer, fui um erro.' },
+        { title: 'Tenho saudades da minha inocência', content: 'Tenho saudades da minha inocência, nas corridas pelas medalhas as condecorações por excelência. Plenos momentos saboreados, sublimes e autênticos.' },
+        { title: 'Africa minha, minha alma em ti se aninha', content: 'Africa minha, minha alma em ti se aninha, aconchegaste este filho amado. Em espaço conquistado, o teu coração humano cicatrizou o triste fado. Em tempo de evolução, choro-te com a emoção de fazer parte da tua reconstrução.' },
+        { title: 'Podia ter sido tudo', content: 'Podia ter sido tudo. Um professor conceituado, um atleta olímpico, um bêbado invertebrado e até um padre imaculado! mas não, renunciei a tudo, nunca quis ser o que podia ser, nunca quis ter o que estava ao meu alcance, preferi sempre a ideia do futuro, tudo o que vive fora, em estado de transe. Nesse hemisfério, é onde eu creio na mais profunda criação, com o meu habitual anseio permaneço inquieto pelo mistério, que se estende na minha visão. Real ou ilusão, o que importa  é a alma não se sentir morta, na consciência de humanidade que ignora quem por ela geme na mais sepulta verdade.' },
+        { title: 'Lembro-me quando criança', content: 'Lembro-me quando criança, nas idas para a escola pelos carreiros, nas terras férteis, com um assobio vadio sem melodia conhecida, era a minha procura de tonalidadeu um futuro sem som proteger-se do frio? Era a minha ilusão, um dia ser, um tenor a gemer o silêncio, afinal essa inclusão integrou-se com ardor e concretizou-se, sou sim, senhor, O assobio sem timbre pardacento, sou a palavra em movimento a registar a humanidade do sofrimento' },
+        { title: 'A mentira tornou-se de aço', content: 'A mentira tornou-se de aço, qualquer aproximação é um embaraço, Não sei com que matéria a desfaço, o mundo ficou baço, de tanto esfregar os olhos de inchaço, só inveja por onde passo, não inventem barreiras, porque as faço quando bem querer, em verdade amasso e ao infinito em arremesso lanço um grito de cansaço.' },
+        { title: 'Gostava de ser diferente', content: 'Gostava de ser diferente, descrente do futuro e viver somente o presente, desprendido no dia-a-dia, talvez assim fosse mais feliz, e não sofreria. Com as dores de parto do infinito, que mais parecem pedras de granito a desfazerem-se no meu peito, de que matéria sou feito! Ó destino, que tumor aflito. Dor que não me tens na boca um apito? por que não me dás um lancinante grito? por que não me berras ao ouvido? por que não me fechas as portas da madrugada? por que não me abandonas de vez ao nada? por que não me assassinas com a tua amada? Gostava de ser uma alma silenciada e adivinhar os meus passos curtos, para que o meu olhar não precisasse de ver mais longe. Gostava de não ser o atleta que leva o testemunho da descoberta na tentativa suprema da escrita. Nostava de ser o homem sem o pulmão para não sofrer de cancro, que me fizesse atleta de flecha e arco. Gostava de ser uma ideia certa e que a frase tivesse um travessão que servisse de almofada à minha ilusão.' },
+        { title: 'Ando à procura de mim', content: 'Ando à procura de mim e, quando perto do ser fujo para não me reconhecer. No momento em que conseguir, O destino irá parar e eu, desfalecido, Estagnado, feito uma pedra no fundo do rio.' },
+        { title: 'Este amor que timidamente flutuou', content: 'Este amor que timidamente flutuou, aqui finalmente aterrou. E numa verdadeira historia de amor se tornou. Envolto pelo carinho recebido em terno leito, onde a amizade, o ninho, recolhe-se por vezes em silencio, ouvindo as ideias, coisas belas. Dos mais velhos transmitindo sabedoria, em jeito de alegria. Permitindo a alma crescer, formando uma chama altiva e iluminada. Aos meus irmãos: Frederico e Afrodite.' },
+        { title: 'Faço-me ao teu olhar', content: ' Faço-me ao teu olhar Pela terna manhã.' },
+        { title: 'Finjo a mentira', content: 'Finjo a mentira, para esconder da verdade a pureza que há em mim no meu coração o sal crivado, do mar só resta a tristeza, já não consigo nadar, desaprendi as braçadas de bruço, estou a afundar-me em soluços.' },
+        { title: 'Raramente escrevo desta forma', content: 'Raramente escrevo desta forma, sinto que não tenho que dar explicações a ninguém! talvez esteja a ser grosseiro, mas é o que sinto.' },
+        { title: 'Quando escrevo não me sinto inspirado', content: 'Quando escrevo não me sinto inspirado mas sim transpirado e aflito, os pensamentos ardem-me na alma e ao aliviar-me desse peso transfiro toda a sujidade, oh! Humanidade, que maldade.' },
+        { title: 'Por vezes, durante a noite', content: 'Por vezes, durante a noite tenho a lembrança de sonhos, que mais parecem um enredo de um filme, tento reter essas imagens, mas a memória atraiçoa-me, não consigo regista-las por preguiça, fico desapontado por deixar fugir tais episódios, dignos de uma série de televisão!' },
+        { title: 'Não quero ser grande luto contra esse pedestal ', content: 'Não quero ser grande, luto contra esse pedestal, para que não me vejam, caminho silenciosamente pela estrada, os meus passos são leves, o chão não range, a terra é macia, ando sempre com a preocupação do equilíbrio, obrigo-me na procura constante do correto, decifrar e desmistificar as intenções alheias, sempre as detecto, por vezes e quase sempre ignoro-as, para que sintam invencíveis, deixa-los pensarem-me rastejante, tornei-me autosuficiente nas manobras da mente.' },
+        { title: 'Porquê os amputados', content: 'Porquê os amputados, os cegos, os deficientes, os surdos e todos os outros entes? não têm as mesmas oportunidades. Porquê? Porquê? Mil vezes porquê? porque somos mudos? não admira que tenhamos dificuldades em dialogar.' },
+        { title: 'Nunca consigo ser eu', content: 'Nunca consigo ser eu, as conversas e os momentos são representações genuínas, nunca sou o presente e sim alguém que chega distante, eu misturo-me na imensidade em essência e verdade, neste momento já não sou eu, mas outra identidade.' },
+            ],
+            en: [
+                // Adicione as páginas em inglês conforme necessário
+            ]
+        };
+
+        function changeLanguage(language) {
+            currentLanguage = language;
+            showTitlePage();
+        }
+
+        function showTitlePage() {
+            $('#title-page').show();
+            $('#content-page').hide();
+            const chapterList = $('#chapter-list');
+            chapterList.empty();
+            bookPages[currentLanguage].forEach((chapter, index) => {
+                const listItem = $('<li>').addClass('list-group-item').text(chapter.title);
+                listItem.attr('data-index', index);
+                listItem.on('click', function () {
+                    showChapter(index);
+                });
+                chapterList.append(listItem);
+            });
+        }
+
+        function showChapter(index) {
+            $('#title-page').hide();
+            $('#content-page').show();
+            const chapter = bookPages[currentLanguage][index];
+            $('#chapter-title').text(chapter.title);
+            $('#book-content').html(addBr(chapter.content));
+            currentPage = 1;
+            updatePagination();
+        }
+
+        function updatePagination() {
+            const totalPages = bookPages[currentLanguage].length;
+            $('#page-info').text(`${currentPage}/${totalPages}`);
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                showChapterContent(currentPage);
+            }
+        }
+
+        function nextPage() {
+            const totalPages = bookPages[currentLanguage].length;
+            if (currentPage < totalPages) {
+                currentPage++;
+                showChapterContent(currentPage);
+            }
+        }
+
+        function showChapterContent(pageNumber) {
+            const chapter = bookPages[currentLanguage][pageNumber - 1];
+            $('#chapter-title').text(chapter.title);
+            $('#book-content').html(addBr(chapter.content));
+            updatePagination();
+        }
+
+        function addBr(text) {
+            return text.replace(/\n/g, '<br>');
+        }
+
+        $(document).ready(function () {
+            showTitlePage();
+        });
+    </script>
+</body>
+</html>
+
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+ 
+</body>
+</html>

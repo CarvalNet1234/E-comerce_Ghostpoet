@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GhostPoet</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        .pagination {
+            justify-content: center;
+        }
+        .book-page {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        .sidebar {
+            border-right: 1px solid #ddd;
+            padding-right: 20px;
+            height: 100%;
+        }
+        .sidebar ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .sidebar li {
+            margin-bottom: 10px;
+        }
+        .sidebar a {
+            text-decoration: none;
+            color: #007bff;
+        }
+        .sidebar a:hover {
+            text-decoration: underline;
+        }
+        .content-container {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5 bg bg-dark">
+        <div class="d-flex justify-content-end mb-3">
+            <button class="btn btn-primary mr-2" onclick="changeLanguage('pt')">Português</button>
+            <button class="btn btn-primary" onclick="changeLanguage('en')">English</button>
+            <a href="../index.php"><button class="btn btn-secondary ml-2">Voltar</button></a>
+        </div>
+    </div>
+
+    <div class="container mt-5" id="title-page">
+        <h4 style="color: rgb(17, 22, 23);">Alma Grande no Meu País  - 1º Volume, © 2007</h4>
+        <ul id="chapter-list" class="list-group">
+            <!-- Títulos dos capítulos serão inseridos aqui -->
+        </ul>
+    </div>
+
+    <div class="container mt-5 content-container" id="content-page">
+        <h4 id="chapter-title">Capítulo Título</h4>
+        <div class="book-page" id="book-content">
+            <!-- O conteúdo do livro será inserido aqui -->
+        </div>
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                <li class="page-item"><a class="page-link" href="#" onclick="prevPage()">Anterior</a></li>
+                <li class="page-item"><a class="page-link" href="#" id="page-info">1/3</a></li>
+                <li class="page-item"><a class="page-link" href="#" onclick="nextPage()">Próximo</a></li>
+            </ul>
+        </nav>
+        <button class="btn btn-primary" onclick="showTitlePage()">Voltar aos Títulos</button>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script>
+        let currentPage = 1;
+        let currentLanguage = 'pt';
+        const bookPages = {
+            pt: [
+                { title: 'Alma grande no meu país', content: 'Alma grande no meu país, do registo de tudo o que fiz foi ser-te fiel na dureza. Na rocha fundida Pela solda líquida. A lágrima entornou-se física. E no meu rosto se plantou A ser as raízes de novos vales, Onde não mais haverá. Negrumes ideias e profundos males. Onde a vida fluirá em conversa, Lançada pelo meu olhar, de poeta, Num infinito grito arremessado. Feito testemunho da glória, de atleta. ' },
+                { title: 'Maravilhosa Maria do meu coração.', content: 'Maravilhosa Maria do meu coração. A distancia não significa esquecimento. É genuína a emoção, a saudade na palma da mão. Qual adeus breve, chorada a lágrima, feita bola de neve. Meu amor, minha vida, minha paixão. Afasta a dor sê vida, alegre. Tela a tua imagem. Em tons vivos. E que sejas um quadro digno. Onde o mundo se maravilhe. Vive, vive.' },
+                { title: 'Meu botão de rosa', content: 'Meu botão de rosa floresce, mimosa. Lentamente afasta os espinhos, depressa te tornarás charmosa. Inala o sublime, O amor, o verdadeiro perfume. Que sejas mulher de um grande esplendor. Com asas de condor ossas voar.Até, até ao infinito, Para me abraçar. ' },
+                { title: 'Angolano, filho de branco!', content: 'Angolano, filho de branco! Pintai o meu sangue Para que seja mais negro. Terminada a guerra. Bem vinda a Paz, Ouvir nesta terra, racismo! De ti não, verás que também sou capaz sentir do fundo do coração. O sentimento palpita. Neste livro da vida, O olhar tornado escrita.' },
+                { title: 'Angola nação em mim habita', content: 'Angola nação em mim habita, Alicerce profundo e estanque, Minha alma em ti acredita. E o futuro te edifica. Com a minha identidade, Ser gigante que fica. Prostrado à tua vontade. Crescer pela bondade, oferecer parte de mim, porque a tua caridade pedaço de terra e capim. Onde deitado te contemplei. Feito amante inebriado, Por ti tudo deixei Para ser teu aliado' },
+                { title: 'Eterno sou o momento', content: 'Eterno sou o momento. Na hora de partir, O desassossego atento com vontade de fingir. Na grandeza de sorrir o grito interior graceja, atrofiado, a chorar enfim me beija. Qual amante amargurado na partida anunciada o rosto envergonhado e a voz silenciada.' },
+                { title: 'Grandioso ventre que me geraste,', content: ' Grandioso ventre que me geraste, Tornado o homem que sou Leito que sempre amaste, Razão grandiosa que sempre te acompanhou, Em silêncio raramente o reconheci, Aqui em papiros maduros. Filho eterno e teu, Em lutas longínquas, ao encalço de novo futuro, Para que hoje e amanhã. O orgulho seja uma constante, Uma gloriosa façanha. Em jeito de um infante.' },
+                
+                  { title: 'Não quero ser grande luto contra esse pedestal ', content: 'Não quero ser grande, luto contra esse pedestal, para que não me vejam, caminho silenciosamente pela estrada, os meus passos são leves, o chão não range, a terra é macia, ando sempre com a preocupação do equilíbrio, obrigo-me na procura constante do correto, decifrar e desmistificar as intenções alheias, sempre as detecto, por vezes e quase sempre ignoro-as, para que sintam invencíveis, deixa-los pensarem-me rastejante, tornei-me autosuficiente nas manobras da mente.' },
+        { title: 'Porquê os amputados', content: 'Porquê os amputados, os cegos, os deficientes, os surdos e todos os outros entes? não têm as mesmas oportunidades. Porquê? Porquê? Mil vezes porquê? porque somos mudos? não admira que tenhamos dificuldades em dialogar.' },
+        { title: 'Nunca consigo ser eu', content: 'Nunca consigo ser eu, as conversas e os momentos são representações genuínas, nunca sou o presente e sim alguém que chega distante, eu misturo-me na imensidade em essência e verdade, neste momento já não sou eu, mas outra identidade.' },
+            ],
+            en: [
+                // Adicione as páginas em inglês conforme necessário
+            ]
+        };
+
+        function changeLanguage(language) {
+            currentLanguage = language;
+            showTitlePage();
+        }
+
+        function showTitlePage() {
+            $('#title-page').show();
+            $('#content-page').hide();
+            const chapterList = $('#chapter-list');
+            chapterList.empty();
+            bookPages[currentLanguage].forEach((chapter, index) => {
+                const listItem = $('<li>').addClass('list-group-item').text(chapter.title);
+                listItem.attr('data-index', index);
+                listItem.on('click', function () {
+                    showChapter(index);
+                });
+                chapterList.append(listItem);
+            });
+        }
+
+        function showChapter(index) {
+            $('#title-page').hide();
+            $('#content-page').show();
+            const chapter = bookPages[currentLanguage][index];
+            $('#chapter-title').text(chapter.title);
+            $('#book-content').html(addBr(chapter.content));
+            currentPage = 1;
+            updatePagination();
+        }
+
+        function updatePagination() {
+            const totalPages = bookPages[currentLanguage].length;
+            $('#page-info').text(`${currentPage}/${totalPages}`);
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                showChapterContent(currentPage);
+            }
+        }
+
+        function nextPage() {
+            const totalPages = bookPages[currentLanguage].length;
+            if (currentPage < totalPages) {
+                currentPage++;
+                showChapterContent(currentPage);
+            }
+        }
+
+        function showChapterContent(pageNumber) {
+            const chapter = bookPages[currentLanguage][pageNumber - 1];
+            $('#chapter-title').text(chapter.title);
+            $('#book-content').html(addBr(chapter.content));
+            updatePagination();
+        }
+
+        function addBr(text) {
+            return text.replace(/\n/g, '<br>');
+        }
+
+        $(document).ready(function () {
+            showTitlePage();
+        });
+    </script>
+</body>
+</html>
+
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+ 
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "name": "ghost-poet",
+  "version": "1.0.0",
+  "description": "Ghost Poet Digital Bookstore",
+  "main": "index.php",
+  "scripts": {
+    "build-css": "tailwindcss -i ./assets/css/main.css -o ./assets/css/compiled.css --watch",
+    "build-css-prod": "tailwindcss -i ./assets/css/main.css -o ./assets/css/compiled.css --minify",
+    "dev": "npm run build-css",
+    "build": "npm run build-css-prod"
+  },
+  "keywords": [
+    "bookstore",
+    "digital",
+    "poetry",
+    "books"
+  ],
+  "author": "Ghost Poet",
+  "license": "MIT",
+  "devDependencies": {
+    "tailwindcss": "^3.4.0",
+    "autoprefixer": "^10.4.16",
+    "postcss": "^8.4.32"
+  }
+}
+

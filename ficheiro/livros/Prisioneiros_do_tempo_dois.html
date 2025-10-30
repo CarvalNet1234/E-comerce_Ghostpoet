@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GhostPoet</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        .pagination {
+            justify-content: center;
+        }
+        .book-page {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        .sidebar {
+            border-right: 1px solid #ddd;
+            padding-right: 20px;
+            height: 100%;
+        }
+        .sidebar ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .sidebar li {
+            margin-bottom: 10px;
+        }
+        .sidebar a {
+            text-decoration: none;
+            color: #007bff;
+        }
+        .sidebar a:hover {
+            text-decoration: underline;
+        }
+        .content-container {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5 bg bg-dark">
+        <div class="d-flex justify-content-end mb-3">
+            <button class="btn btn-primary mr-2" onclick="changeLanguage('pt')">Português</button>
+            <button class="btn btn-primary" onclick="changeLanguage('en')">English</button>
+            <a href="../index.php"><button class="btn btn-secondary ml-2">Voltar</button></a>
+        </div>
+    </div>
+
+    <div class="container mt-5" id="title-page">
+        <h4 style="color: rgb(17, 22, 23);">Prisioneiro do Tempo 2, © 2008</h4>
+        <ul id="chapter-list" class="list-group">
+            <!-- Títulos dos capítulos serão inseridos aqui -->
+        </ul>
+    </div>
+
+    <div class="container mt-5 content-container" id="content-page">
+        <h4 id="chapter-title">Capítulo Título</h4>
+        <div class="book-page" id="book-content">
+            <!-- O conteúdo do livro será inserido aqui -->
+        </div>
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                <li class="page-item"><a class="page-link" href="#" onclick="prevPage()">Anterior</a></li>
+                <li class="page-item"><a class="page-link" href="#" id="page-info">1/3</a></li>
+                <li class="page-item"><a class="page-link" href="#" onclick="nextPage()">Próximo</a></li>
+            </ul>
+        </nav>
+        <button class="btn btn-primary" onclick="showTitlePage()">Voltar aos Títulos</button>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script>
+        let currentPage = 1;
+        let currentLanguage = 'pt';
+        const bookPages = {
+            pt: [
+                { title: 'O melhor é ficar calado.', content: 'O melhor é ficar calado<br> O mundo faz ouvidos moucos,<br> Vociferar até ficar cansado<br> E entrar em transe, é de loucos!' },
+                { title: 'Oque faltou!', content: 'Oque faltou!<br> Um pai que do alto<br> Pudesse levantar a mão,<br> Um rumo sereno e farto<br>Aberto nas artérias do coração.' },
+                { title: 'Nas cores da tua bandeira', content: 'Nas cores da tua bandeira,<br> Não permitas que o ouro negro.<br> Seja o sangue do teu rosto.' },
+                { title: 'Nas cordas musicais', content: 'Nas cordas musicais<br>Os atletas em pistas dos ais!<br> A procura da glória,<br> Registo outrora de memória!<br> Em pen-drive de dois gigas<br> Comprimida a emoção, incapaz!' },
+                { title: 'Preso ao sonho de ser recordado', content: 'Preso ao sonho de ser recordado' },
+                { title: 'Os violinos', content: 'Os violinos, as flautas, a dançar<br>Ao movimento da batuta,<br> No palco, a orquestra universal<br> A encantar, qual cobra astuta<br> Em mordidela visceral fatal.' },
+                { title: 'As crianças prisioneiras', content: 'As crianças prisioneiras, ao surgirem<br> No ventre de suas mães<br> Prolongam a sua vontade, em parirem<br> Não querem viver como cães.' },
+                { title: 'A roer nos caixotes do lixo', content: 'A roer nos caixotes do lixo,<br> Para isso já existem os ratos,<br>Que se escondem no seu nicho<br> Onde guardam a gravata e os fatos.' },
+                { title: 'Ter a ilusão de possuir', content: 'Ter a ilusão de possuir' },
+                { title: 'As lágrimas dançarinas', content: 'As lágrimas dançarinas<br> No rosto, o palco, a verdade escorreita<br> Em actos contí­nuos, a ovação em silêncio,<br> O interior da alma aplaude, o espelho das heroí­nas,<br> Em reflexo da condição, aqui jaz morta,<br> Na loucura de ser a flama deste milénio.' },
+                { title: 'Este acto voluntário', content: 'Este acto voluntário<br> Em ser autêntico e verdadeiro,<br> Assusta o terceiro ordinário<br> Que incomodado coloca a mentira primeiro,<br> Na tentativa de recurso a contornos<br> Ao cair parte os cornos.<br> E não vocifera com trejeitos de indignação,<br> Porque a esposa em passado recente<br> No sítio certo os colocou com presunção.<br> Na natureza do mais descrente.<br> Que finge ser único, na conveniência.<br> O falso brilho, reflexo da sua aparência..' },
+                { title: 'A semente em sepulto', content: 'A semente em sepulto<br> Da terra brota a florir,<br> Consistente em alimento<br> Na boca da criança a sorrir.' },
+                { title: 'Ser Autêntico e Verdadeiro', content: 'Ser autêntico e verdadeiro, <br>Entre a falsidade e a mentira,<br> Um heroísmo de bombeiro <br> A salvar a pele na fogueira.' },
+                { title: 'Porquê a morte?', content: 'Porquê a morte?<br> A eternidade faz-lhe a corte,<br> E eterna aqui jaz.<br> Em timbre de paz.' },
+                { title: 'Adistância que nos separa', content: 'Adistância que nos separa.<br> É a minha proximidade com a morte,<br> A grandeza de ser, rara,<br> No momento de aceitar a sua corte.' },
+                { title: 'Conhecer o conteúdo assusta', content: 'Conhecer o conteúdo assusta' },
+                { title: 'Baía de Luanda, rosto de Angola', content: 'Baía de Luanda, rosto de Angola,<br> O teu verdadeiro brilho anseia <br> Em reflexo luzir, na mão a esmola<br> Ainda a servir de pranto, na ceia.' },
+                { title: 'A vida é teatro contínuo', content: 'A vida é teatro contínuo, a quatro<br> Estações díspares com sentidos,<br> O humor difere do acto em palco<br> E alegra os presentes ofendidos.' },
+                { title: 'Antes do floreado', content: 'Antes do floreado, a consistência,<br> O olhar universal em obediência,<br> Um rasgo no coração, o punhal<br> Feito mentira em leitura dominical.' },
+                { title: 'Que praias as ondas encantam', content: 'Que praias as ondas encantam<br> As musas que ao olhar espantam, <br>Na ilha da fraqueza enfeitiçam<br> Os inocentes que infinitamente dançam.' },
+                { title: 'Cadáver achado que sorria', content: 'Cadáver achado que sorria,<br> A alma superou a escalada<br> Foi subindo, subindo, até a fada<br> Ignorar recebê-lo como queria.' },
+                { title: 'Objectos que não passam', content: 'Objectos que não passam<br> De inertes, <br>A representar a maior<br>Parte das vezes.' },
+                { title: 'Os gritos da alma fazem falta', content: 'Os gritos da alma fazem falta, <br>Libertam os neurónios da malta.' },
+                { title: 'Em todas as vitórias', content: 'Em todas as vitórias<br> Existe o sabor da derrota,<br> O lado está à porta.' },
+                { title: 'Nem sempre é sol', content: 'Nem sempre é sol<br> A música também,<br>Desfalece em ré.' },
+                { title: 'Chegou o momento de reconquistar', content: 'Chegou o momento de reconquistar<br> O espaço, pertença de herança.'},
+                { title: 'A vida em contradição giratória', content: 'A vida em contradição giratória<br> E a mentira em glória.'},
+                { title: 'A mentira tomou as rédeas da vida', content: 'A mentira tomou as rédeas da vida <br> E a humanidade à frente da carroça,<br> Chicoteada sem poder fazer nada,<br> Escrava da nova condição, em desgraça<br> No palco tem de sorrir<br> E fazer graça,<br> Para ser maior e evoluir.'},
+                { title: 'Não existe boa ou má vizinhança', content: 'Não existe boa ou má vizinhança,<br> Somente gente com desconfiança.' },
+                { title: 'A mente sempre aflita ',content: 'A mente sempre aflita<br> Na procura das palavras,<br> Com o receio de não conseguir<br>Uma construção edílica' },
+                { title: 'Pelas palavras ',content: 'Pelas palavras,<br> o significado<br> De cada estância de pensamento.' },
+                { title: 'Poesia é ser tudo ',content: 'Poesia é ser tudo,<br> Nadar como antigamente<br> E sentir, por toda a gente,<br> A alma de luto.' },
+                { title: 'Verdadeiro ator no palco da emoção ',content: 'Verdadeiro ator <br>No palco da emoção,<br> Atrás dos pensamentos <br>Qual estafeta da mensagem' },
+                { title: 'Fria a distância ',content: 'Fria a distância,<br> congelada pelo tempo.' },
+
+
+
+                { title: 'Quem na poesia procurar soluções ',content: 'Quem na poesia procurar soluções,<br> desengane-se, bem capaz é de encontrar,<br> Sentimento e ética atlética,<br> A pedalar ao ritmo das ilusões!' },
+                { title: 'Fria a distância ',content: 'Avida é uma contínua ratoeira,<br> Em que todos indicam a direção,<br> A armadilha atenta anseia, a próxima vítima incompleta,<br> Para servir de gozo na ceia.' },
+                { title: 'Aqueles que tanto mal fizeram neste mundo',content: 'Aqueles que tanto mal fizeram neste mundo,<br> Em sepulto serão banquetes apetitosos<br> E dos vermes em júbilo o sabor profundo, <br>Da alma restará somente vestígios espinhosos<br> Para que todos, em aproximação,<br> Sintam ao de leve a picada venenosa<br> E se desviem, sem orientação, da sua urna putrefacta e mal cheirosa.' },
+                { title: 'A vida tornou-se tão cara',content: 'A vida tornou-se tão cara que é preciso consultar o banco da alma,<br> Pedir um crédito imaginário,<br> Que permita a ilusão de ser feliz com um pedaço de fama e,<br> Quando cessar, um novo em negociação. Para prolongar a angústia de não conseguir evoluir, O círculo vicioso de uma máfia lendária<br> Não permite assim ser a ave desprendida,<br> A circundar o futuro dos filhotes<br> E quando ancião, receber o respeito digno dos velhotes.' },
+                { title: 'Existem personalidades que mais parecem',content: 'Existem personalidades que mais parecem<br> Desenhos animados e que deveriam ser<br> Inanimados pela ausência de mobilidade.' },
+                { title: 'Um raio de luz',content: 'Um raio de luz,<br> provoca a escuridão e ela defende-se em inveja,<br> a ponto de querer ver numa bandeja<br> A esvair-se com o seu pus!' },
+                { title: 'Em tudo há uma condição',content: 'Em tudo há uma condição,<br> De ser, chorar, correr, de fugir, mentir, desiludir <br> E de tudo o que do infinito parir.' },
+                { title: 'A natureza das coisas ',content: 'A natureza das coisas<br> Não precisam de orientação,<br> seguem o seu curso natural.' },
+                { title: 'Os ciúmes pelo olhar emitido em frequência sexual ',content: 'Os ciúmes pelo olhar<br> Emitido em frequência sexual, <br>é um modo de estar<br> Perto de perder a exclusividade.' },
+                { title: 'Ninguém dá nada a ninguém,',content: 'Ninguém dá nada a ninguém,<br> Raramente o fazem e quando o fazem,<br> Oferecem uma corda para enforcar <br>E com nó e tudo, para facilitar.' },
+                { title: 'A palavra é chata',content: 'A palavra é chata, <br>constantemente à procura do pensamento, <br>Para que a ideia no filamento, <br>Forme uma quadra de prata.' },
+                { title: 'O passado são memórias descalças',content: 'O passado são memórias descalças,<br> que se espetam e se ferem nas lembranças.' },
+                { title: 'O riso que faça a sua parte Sempre com arte',content: 'O riso que faça a sua parte<br> Sempre com arte,<br> E que nunca se farte<br> De ser o rosto do palhaço.' },
+                { title: 'A alma também tem investigações',content: 'A alma também tem investigações,<br> Em jeito de encomendas privadas <br>A evitar que a ideia caia em ilusões' },
+                { title: 'Estes são os filhos da destruição ',content: ' Estes são os filhos da destruição<br> Os que sobreviveram à intenção.' },
+                { title: 'Neste papiro tecnológico transcrevo a ideia da humanidade',content: ' Neste papiro tecnológico transcrevo<br> A ideia da humanidade, uma obsoleta<br> A visão pré-histórica inanimada em relevo.<br> Um fundo de cenário a ludibriar<br> A plateia, projectada em 3D, <br>Para a realidade não se questionar.' },
+                { title: 'Oque vale é este tráfego da alma ser ordenado',content: ' Oque vale é este tráfego da alma ser ordenado,<br> com prioridades a cumprir,<br> mesmo quando a palavra a mentir <br>Se coloca em vantagem, calma.<br> Cada uma na sua vez,<br> O mundo ainda não se desfez.' },
+                { title: 'Há mil maneiras de sentir ',content: 'Há mil maneiras de sentir <br>E uma dela é a mentir.' },
+                { title: 'Andam a entreter a razão',content: 'Andam a entreter a razão<br> Num brinquedo de ocasião.' },
+                { title: 'As palavras são as mendigas da alma',content: 'As palavras são as mendigas da alma,<br> Sempre a pedinchar um digno registo,<br> mesmo com a miséria a servir de cama <br>O lixo, os lençóis a cobrir a vergonha..' },
+                { title: 'Existem três maneiras de escrever',content: 'Existem três maneiras de escrever.<br> Com imaginação a entreter a ilusão,<br> Pelo inteleto a fazer bem ao ego<br> E com emoção a encher o coração.' },
+                { title: 'Os homens inventaram as armas para matar o irmão',content: 'Os homens inventaram as armas<br> para matar o irmão,<br> A linguagem para invocar a mentira<br>E desfrutar da destruição.' },
+                { title: 'Quem vai parar com estas mortes tombadas pela ignorância das patentes',content: 'Quem vai parar com estas mortes <br>Tombadas pela ignorância das patentes,<br> Quem vai permitir o crescimento dos filhos <br>E evitar que primam o gatilho? <br>Não te rias, cheiram mal os teus dentes.' },
+                { title: 'Lágrima, feita diamante',content: 'Lágrima, feita diamante.<br> Rola pela face,<br> Forma um colar,<br> Desejado pela amante.' },
+                { title: 'Espaço vazio',content: 'Espaço vazio,<br> Dor concentrada, <br>Qual pedra no fundo do rio.' },
+                { title: 'A combinação perfeita',content: 'A combinação perfeita<br> Entre a terra e o céu.' },
+
+                { title: 'Neste templo, tempo de dor',content: 'Neste templo, tempo <br>De dor, amor, alegria, <br>Com barriga vazia.' },
+                { title: 'Uma maneira bonita de viver',content: 'Uma maneira bonita<br> De viver a vida, sorrindo.' },
+                { title: 'Existe tanto sofrimento dentro do coração',content: 'Existe tanto sofrimento<br> Dentro do coração,<br> Que um simples alfinete<br> Rebenta com o balão.' },
+                { title: 'Fantástico és, fantástico',content: 'Fantástico és, <br>Fantástico, ergue a bandeira<br> Onde flutua a verdadeira ideia.' },
+                { title: 'O olhar a sorrir',content: 'O olhar a sorrir<br> A vida a brilhar.' },
+                { title: 'Nos momentos de angústia',content: 'Nos momentos de angústia<br> A criação eleva-se ao génio.' },
+                { title: 'Ilusões pinceladas',content: 'Ilusões pinceladas<br> Na tela da vida, <br> Em tons de sonhos partidos.' },
+                { title: 'A vida muda de direção',content: 'A vida muda de direção<br> Qual manada<br> Na imensidão,<br> Ao ser ameaçada.' },
+                { title: 'Os verdadeiros amigos ',content: 'Os verdadeiros amigos<br> não apresentam fatura' },
+                { title: 'Ladra, suga',content: 'Ladra, suga<br> O néctar alheio, <br>Alimenta a ideia cega,<br> O vazio feito enredo e meio.' },
+                { title: 'Enterrado o sentimento em cova vazia',content: 'Enterrado o sentimento <br> Em cova vazia,<br> Esgravatada a urna<br> Na intenção de um novo dia.' },
+                { title: 'Províncias como órgãos',content: 'Províncias como órgãos,<br> Estradas, artérias<br> De coração, estruturadas<br> Pelas minhas e tuas mãos.' },
+                { title: 'Na janela da vida',content: 'Na janela da vida,<br> A lágrima rola<br> E querida desola.' },
+                { title: 'Na pressa, o erro',content: 'Na pressa, o erro, <br>Tortas as linhas<br> Do comboio, o desterro.' },
+                { title: 'As crianças choram o sino ',content: 'As crianças choram o sino<br> na madrugada da fome<br> E o mundo sem preparo ao hino <br>E descompõe as palavras pelo nome.' },
+                { title: 'Negra lista',content: 'Negra lista,<br> Registo na memória,<br> O título de artista<br> Em dívida à glória.' },
+                { title: 'Sonhos traídos',content: 'Sonhos traídos pela ambição<br> de os ter todos reunidos.'},
+                { title: 'Maremotos',content: 'Maremotos, vulcões, tempestades<br> A forçarem a estrutura da alma.'},
+                { title: 'A vida reduzida ',content: 'A vida reduzida<br> ao reduto da morte.'},
+                { title: 'Na vidraça da vida as palavras',content: 'Na vidraça da vida as palavras<br> feitas gotas de sentimento, <br>Formam o poema do tempo <br>Ao deslizarem pela minha face.'},
+                { title: 'O acordar tardio',content: 'O acordar tardio,<br> pendurada no sonho.<br> A preguiça num fio.'},
+                { title: 'Sentado na esquina do mundo',content: 'Sentado na esquina do mundo<br> A meditar o afogamento da humanidade, <br>A inteligência em jeito de oxigénio profundo<br> Rarefeito em escala de altitude.'},
+                { title: 'Eterno descansa o olhar',content: 'Eterno descansa o olhar,<br> Os amigos rodeados dos filhos,<br> A esperança de um dia voltar, <br>Ténue lembrança em rodilho.'},
+                { title: 'O mar sopra o seu descontentamento',content: 'O mar sopra o seu descontentamento<br> Na agonia de um grito puro,<br> Derruba o mastro desatento<br> Num olhar distante e imaturo.'},
+                { title: 'Fica retida a lembrança',content: 'Fica retida a lembrança,<br> Na retina do olho o passado recente,<br> A ferida a verter para a poesia<br> O sangue coalhado e quente.'},
+                { title: 'O leite intoxicado',content: 'O leite intoxicado <br> Em jeito de máscara,<br> A encobrir a vergonha, <br>As rugas na voz cara.'},
+                { title: 'Os movimentos da alma',content: 'Os movimentos da alma.<br> Refugiam-se por engano<br> A caverna da fama.'},
+                { title: 'O canto sereno',content: 'O canto sereno <br>Dos desenganos enamorados.'},
+                { title: 'Nock, nock!',content: 'Nock, nock! Quem bateu?<br> É o receio.<br> Quem o encomendou? <br>Foi a vida em desassossego.<br> Assim novo ciclo<br> Serpenteia pela ligação,<br> Por vezes um circo<br> A um metro do chão.'},
+
+
+
+
+
+            ],
+            en: [
+                // Adicione as páginas em inglês conforme necessário
+            ]
+        };
+
+        function changeLanguage(language) {
+            currentLanguage = language;
+            showTitlePage();
+        }
+
+        function showTitlePage() {
+            $('#title-page').show();
+            $('#content-page').hide();
+            const chapterList = $('#chapter-list');
+            chapterList.empty();
+            bookPages[currentLanguage].forEach((chapter, index) => {
+                const listItem = $('<li>').addClass('list-group-item').text(chapter.title);
+                listItem.attr('data-index', index);
+                listItem.on('click', function () {
+                    showChapter(index);
+                });
+                chapterList.append(listItem);
+            });
+        }
+
+        function showChapter(index) {
+            $('#title-page').hide();
+            $('#content-page').show();
+            const chapter = bookPages[currentLanguage][index];
+            $('#chapter-title').text(chapter.title);
+            $('#book-content').html(addBr(chapter.content));
+            currentPage = 1;
+            updatePagination();
+        }
+
+        function updatePagination() {
+            const totalPages = bookPages[currentLanguage].length;
+            $('#page-info').text(`${currentPage}/${totalPages}`);
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                showChapterContent(currentPage);
+            }
+        }
+
+        function nextPage() {
+            const totalPages = bookPages[currentLanguage].length;
+            if (currentPage < totalPages) {
+                currentPage++;
+                showChapterContent(currentPage);
+            }
+        }
+
+        function showChapterContent(pageNumber) {
+            const chapter = bookPages[currentLanguage][pageNumber - 1];
+            $('#chapter-title').text(chapter.title);
+            $('#book-content').html(addBr(chapter.content));
+            updatePagination();
+        }
+
+        function addBr(text) {
+            return text.replace(/\n/g, '<br>');
+        }
+
+        $(document).ready(function () {
+            showTitlePage();
+        });
+    </script>
+</body>
+</html>
+
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+ 
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GhostPoet</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        
+        .pagination {
+            justify-content: center;
+        }
+        .book-page {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        .sidebar {
+            border-right: 1px solid #ddd;
+            padding-right: 20px;
+            height: 100%;
+        }
+        .sidebar ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .sidebar li {
+            margin-bottom: 10px;
+        }
+        .sidebar a {
+            text-decoration: none;
+            color: #007bff;
+        }
+        .sidebar a:hover {
+            text-decoration: underline;
+        }
+        .content-container {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5 bg bg-dark">
+        <div class="d-flex justify-content-end mb-3">
+            <button class="btn btn-primary mr-2" onclick="changeLanguage('pt')">Português</button>
+            <button class="btn btn-primary" onclick="changeLanguage('en')">English</button>
+            <a href="../index.php"><button class="btn btn-secondary ml-2">Voltar</button></a>
+        </div>
+    </div>
+
+    <div class="container mt-5" id="title-page">
+        <h4 style="color: rgb(17, 22, 23);">Prisioneiros do Tempo © 2007</h4>
+        <ul id="chapter-list" class="list-group">
+            <!-- Títulos dos capítulos serão inseridos aqui -->
+        </ul>
+    </div>
+
+    <div class="container mt-5 content-container" id="content-page">
+        <h4 id="chapter-title">Capítulo Título</h4>
+        <div class="book-page" id="book-content">
+            <!-- O conteúdo do livro será inserido aqui -->
+        </div>
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                <li class="page-item"><a class="page-link" href="#" onclick="prevPage()">Anterior</a></li>
+                <li class="page-item"><a class="page-link" href="#" id="page-info">1/3</a></li>
+                <li class="page-item"><a class="page-link" href="#" onclick="nextPage()">Próximo</a></li>
+            </ul>
+        </nav>
+        <button class="btn btn-primary" onclick="showTitlePage()">Voltar aos Títulos</button>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script>
+        let currentPage = 1;
+        let currentLanguage = 'pt';
+        const bookPages = {
+            pt: [
+                { title: 'O Reflexo de Tudo o Quanto Desprezo', content: 'O reflexo de tudo o quanto desprezo <br> O olhar cí­nico e pretensioso, uma bofetada!<br>  O suficiente para ser encarcerado e preso<br>  Pela ousadia endiabrada de não conseguir ficar calado. ' },
+                { title: 'As Lágrimas Bailarinas', content: ' As lágrimas bailarinas <br>  Nas teclas do piano voam <br> Ao som de melodias serenas.' },
+                { title: 'Oque Escrevo Não me Pertence', content: ' Oque escrevo não me pertence,<br>  A humanidade em silêncio obedecerão..' },
+                { title: 'Inerte à Esperança de Ser Socorrido', content: ' Inerte à  espera de ser socorrido<br>  O meu olhar em vergonha,<br>  Sem o sorriso teria morrido.<br> <br>  Em tristeza profunda,<br> Sepultado, não mais criança.' },
+                { title: 'Tudo, Tudo Inspira-me', content: ' Tudo, inspira-me,<br>  Tudo, alegra-me,<br>  Tudo, cansa-me.' },
+                { title: 'O pensamento em constante procura', content: ' O pensamento em constante procura <br> Cansado, transpira, por vezes não encontra,<br>  A porta estão, a fazer de montra <br>  Sob o olhar da minha loucura.' },
+                { title: 'Gostava que o mundo', content: 'Gostava que o mundo <br>  Olhasse para o poeta, <br> Nele existe infinita oferta,<br>  A sua insanidade à um grito profundo.' },
+                { title: 'Tudo em mim é Poesia', content: 'Tudo em mim é poesia<br>  A noite e o dia,<br>  O olhar inconformado, por vezes <br> São encontra serenidade na ousadia.' },
+                { title: 'Na Primavera da Próxima Era', content: 'Na primavera da próxima era<br>  Serei relembrado como noite, <br> Porque sempre soubera ser azeite <br> Alumiado pela lamparina de cera.' },
+                { title: 'Não Faço Sentido', content: 'Não faço sentido, <br> Assim que fizer<br>  Serei uma desgraça..' },
+                { title: 'Sou um Traço Descontínuo', content: 'Sou um traço descontí­nuo <br> Sempre ultrapassado pela demora.' },
+                { title: 'Na Pureza de Mim', content: 'Na pureza de mim <br> Não consegui, as impurezas <br>  Carregam toda a tristeza<br>  Em nome do fim. <br> <br> São me resta esperar<br>  Pela minha demora.' },
+                { title: 'Sacrifico o início', content: 'Sacrifico o iní­cio<br>  Em nome do fim,<br>  Prostro-me ao vício<br>  Para que vim.<br> <br>  Ser o elo de mim <br> Na ligação maldita <br> Desta escrita aflita.' },
+                { title: 'Na Representação da Alma', content: 'Na representação da alma <br>  Sou o mendigo a vegetar, <br>  Sou o rei a edificar, <br> Sou o olhar no palco das intenções.' },
+                { title: 'Ser eu é não ser', content: ' Ser eu é não ser <br>  Um rótulo qualquer' },
+                { title: 'Virei Eterno', content: 'Viverei eterno<br>  Na memória daqueles<br>  Que quiserem recordar.' },
+                { title: 'O meu Tempo Ficou Suspenso', content: 'O meu tempo ficou suspenso,<br>  Quase perdido no momento<br>  Vivo sem o perceber.<br> <br>  Apesar de o saborear,<br>  Tornei-me um espaço vazio<br>  Onde nada faz sentido.' },
+                { title: 'Quem me dera', content: 'Quem me dera <br> Ser solto na ignorância <br> E feliz com tão pouco.' },
+                { title: 'O Espetáculo que Faço', content: 'O espectáculo que faço,<br>  Babado que nem um cacho!' },
+                { title: 'Um amor maior', content: 'Um amor maior <br>  Que o meu, são eu.' },
+                { title: 'Ser eu custa muito', content: 'Ser eu custa muito,<br>  Não existe moeda <br> Suficiente em câmbio.' },
+                { title: 'Por Momentos Sou Para Não Ser', content: ' Por momentos sou para não ser<br>  O que supostamente deveria ser.' },
+                { title: 'Estes Diálogos da Alma', content: ' Estes diálogos da alma <br> São um deja-vú,<br>  Algo que outrora comi cru.' },
+                { title: 'Em tudo Fui Tarde', content: ' Em tudo fui tarde, <br> Espero que a morte <br> Dite a mesma sorte.' },
+                { title: 'Apetece-me Abandonar', content: ' Apetece-me abandonar, <br> Nesta hora maldita a mente liberta.<br>  Perpassa morosamente pelos segundos.<br>  Desejo que o universo. <br> Aumente o temporizador do momento,<br>  Para gozar, com tristeza e dor,<br>  O prolongamento, o amor. <br> E, como eternamente instisfeito, ficar com as<br>  Saudades da minha pior condição, mas genuína.' },
+                { title: 'Cada Vez Mais Egoísta', content: 'Cada vez mais egoísta,<br>  A ponto de não permitir grandes partilhas sentimentais, <br> Somente e pontualmente em desejo maior na cama,<br>  Onde as mulheres em sabedoria me fazem feliz,<br>  Porque não sou fiel! Mas afinal quem o é? <br> Caso o seja, de outra forma não o é, ninguém é puro e inocente,<br>  Senão as crianças em seu tempo.' },
+                { title: 'Afasto-me das Pessoas', content: 'Afasto-me das pessoas. <br> Não por não gostar ou não as compreender,<br>  Somente porque são falsas e egoístas,<br>  Incluído eu, também finjo quando minto.' },
+                { title: 'As Mulheres o Meu Corpo', content: 'As mulheres o meu corpo, <br> A minha alma a poesia.' },
+                { title: 'Não Confio, Não Por Não Confiar', content: ' Não confio, <br> Não por não confiar,<br>  Mas sim por ter preocupações diferentes.' },
+                { title: 'Ando a  Procura do Insucesso', content: 'Ando à  procura do insucesso,<br>  O sucesso, esse já o tem.' },
+                { title: 'Neste Mundo de Mentira ', content: 'Neste mundo de mentira <br> Sinto-me desamparado,<br>  A minha alma sente-se despida<br>  Ao evocar a sinceridade, verdade!' },
+                { title: 'Adormeço a fome das palavras insaciáveis da minha alma ', content: 'Adormeço a fome das palavras insaciáveis da minha alma,<br>  À noite acordo a suar com a febre das safras,<br>  Estou a delirar! Esta ânsia de cultivo!<br>  Às lágrimas falta a emoção para regar a chama e refrescar a mente em alívio.' },
+                { title: 'Invertida imagem que te refletes em mim', content: 'Invertida imagem que te refletes em mim, <br> A tua natureza é ilusão de óptica, <br> Meus olhos conseguem decifrar o que há de ruim.<br>  Nos raios que envias em código de ética.' },
+                { title: 'Existem instrumentos que emitem', content: 'Existem instrumentos que emitem<br>  De tal forma os seus sons estridentes<br>  Que mais parecem gritos aflitos,<br>  A ponto de me estremecerem a alma.' },
+                { title: 'Padrinho, outrora a bênção ', content: 'Padrinho, outrora a bênção<br> Era, em respeito, maior, <br>Agora o estender da mão.<br> É para evitar cuspir no chão!' },
+                { title: 'A poesia é uma droga Necessária', content: 'A poesia é uma droga <br>Necessária ao discernimento da minha alma,<br> Tornei-me dependente dos diálogos mentais.' },
+                { title: 'Afinal o mundo não anda a dormir!', content: 'Afinal o mundo não anda a dormir!<br> Eu é que ando a sonhar!<br> Com uma realidade impossível.<br> Que só existe dentro de mim.' },
+                { title: 'Não quero ser grande', content: 'Não quero ser grande, luto contra esse pedestal,<br> Para que não me vejam, caminho silenciosamente.<br> Pela estrada, os meus passos são leves,<br> O chão não range, a terra é macia.<br> Ando sempre com a preocupação do equilíbrio, <br>Obrigo-me na procura constante do correto.<br> Decifrar e desmistificar as intenções alheias,<br> Sempre as deteto, por vezes, e quase sempre <br>Ignoro-as, para que se sintam invencíveis, <br>Deixa-os pensarem-me rastejante,<br> Tornei-me autossuficiente nas manobras da mente.' },
+                { title: 'Canso-me de mim mesmo', content: 'Canso-me de mim mesmo<br> Nesta constante procura de soluções, <br>Esta condição só me suporta <br> Pela manutençãoo das ideias.' },
+                { title: 'Não sou puro', content: 'Não sou puro<br> Nas tradições, constumes,<br> <i>Mudus Vivendi</i> do povo angolano, <br> E muito menos na cor,<br> Mas, no sentir, o meu coração <br> A mais que negro, é humano.' },
+                { title: 'Transpiro para o papel', content: 'Transpiro para o papel.<br> O suor que escorre da alma<br> E esse tem sabor<br> Como se de nome se tratasse.' },
+                { title: 'O Trabalho Comunitário', content: 'O trabalho comunitário.<br> Salva-me da loucura!' },
+                { title: 'O futuro já não me anseia', content: 'O futuro já não me anseia <br> Apesar de o aclamar,<br> Serei demais para ocupar um lugar<br> Nessa praia imensa da ideia!' },
+                { title: 'Meu olhar não consegue encontrar', content: 'Meu olhar não consegue encontrar,<br> À entrada, o porteiro olha para o relógio, <br> Indica para o ponteiro e com um sorriso cínico. <br> Dita! Que horas vadias Senhor!<br>Chega tarde, na próxima venha mais cedo!' },
+                { title: 'A minha ânsia em criar', content: 'A minha ânsia em criar  tanta <br>Que perco a noção do tempo,<br>Por vezes incapaz, divago em momentos.<br> Que são serão vividos em futuros fingimentos!' },
+                { title: 'Sonho um dia ao acordar.', content: 'Sonho um dia ao acordar. <br>Ser eterno enclausurado.<br> A biblioteca universal a minha casa.<br> E os livros meus familiares lendários,<br> E criarei também os meus, na mesma condição.<br> Para serem a voz de uma belí­ssima canção.<br><br> Nesse sonho os meus pensamentos e ideias. <br>Já descem ao ritmo do som da carroça.<br> Na calçada da minha aldeia, <br> a urna a passar com os poemas a martelarem <br> No sino da igreja, na tentativa de uma mão suprema.<br> Abrir as portas do paraíso, mesmo sendo chata.<br> E sabendo que nem sempre tive o perfeito juízo, <br> Mas insistem, não que precise de um advogado, <br>E sim, para que, na estante da nação,<br>Seja um são frego fado, mas cantado.' },
+                { title: 'Tudo o que vivi', content: 'Tudo o que vivi<br> Foi dar a conhecer o meu melhor,<br> Agora só me resta uma fresta, <br>Para passar um raio a recordar.' },
+                { title: 'Sinto-me esgotado de escrever', content: 'Sinto-me esgotado de escrever,<br> Mas as palavras inquietas<br>Fazem uma manifestação pública, <br>E convidam todos os meios de comunicação<br> Para presenciarem a minha desconexão. <br><br>Acusam-me de falta de ética mental.<br> E publicam o meu cárcere intelectual, <br>Em retiro prisional, obrigam-me a trabalho forçado <br> Nas pedreiras, para que a lavagem sinta, <br>Na alma, o vento de eremita.' },
+                { title: 'Gostava de ter sido um verdadeiro soldado', content: 'Gostava de ter sido um verdadeiro soldado <br> E sentido intensamente as balas de ferro <br> A furarem o meu peito, e ter sobrevivido,<br> Para que fosse um herário desse erro' },
+                { title: 'Quero escrever mil pensamentos', content: 'Quero escrever mil pensamentos<br> Ao ritmo do tempo, mas na ânsia<br> Perco a orientação dos seus movimentos.' },
+                { title: 'Tenho vivido ciclos diferenciados', content: 'Tenho vivido ciclos diferenciados<br> De sete anos, espero que haja<br> Tempo para mais um,<br> Para que a alma não parta<br> De barriga vazia em jejum!' },
+                { title: 'Espero que o paraíso', content: 'Espero que o paraíso,<br> Ou algo que se pareça preciso,<br> Seja uma realidade. <br><br>Porque, o que vivo em juízo <br> É uma autêntica fraude.' },
+                { title: 'Tenho andado ciclicamente à  procura', content: 'Tenho andado ciclicamente à  procura<br> Da minha própria altura e nunca consigo<br> Esticar as pontas dos pés o suficiente..' },
+                { title: 'A História cansa-me', content: 'A História cansa-me<br> A razão da minha fraca memória!<br> Que nem consigo desenhar o passado<br> Nas telas dos meus olhos.' },
+                { title: 'Querem-me fácil de modelar', content: 'Querem-me fácil de modelar<br> Para ser marioneta deste circo profissional,<br> Não, obrigado, prefiro ser o palhaço ranhoso<br> Que não precisa do vosso lenço para se assoar.' },
+                { title: 'Já não corro atrás do prejuí­zo', content: 'Já não corro atrás do prejuí­zo, <br>Quem quiser que procure o seu juizo.' },
+                { title: 'Sei que gostavam de ser como eu', content: 'Sei que gostavam de ser como eu,<br> Poderem dar um eterno beijo ao céu<br> E na traquinice brincar, envolto no seu véu' },
+                { title: 'Tenho fome de palavras', content: 'Tenho fome de palavras, <br>As que são cultivadas nas safras' },
+                { title: 'Fui um engano', content: 'Fui um engano<br> Que se perdeu na imperfeição<br> E que nunca reparou o dano<br> Que provocou a ilusão' },
+                { title: 'Palavra que te armas em guerreira', content: 'Palavra que te armas em guerreira <br> Nas trincheiras da ilusão,<br> Tombam teus sonhos pela cegueira<br> Nos traços da minha mão.' },
+                { title: 'Leio e releio', content: 'Leio e releio, <br>Para ter a certeza que no fim<br> Serei inteiro' },
+                { title: 'Alguém será capaz de amar em plenitude', content: 'Alguém será capaz de amar em plenitude<br> E ascender a  minha dimensão!' },
+                { title: 'Sofro de uma figadeira mental', content: 'Sofro de uma figadeira mental,<br> Rejeito tudo porque sei,<br> Que será mais uma bebedeira virtual.' },
+                { title: 'Oque me resta?', content: 'Oque me resta? <br>Senão andar aos tombos Nesta inútil festa? <br><br>Que faço eterna <br>Em jeito de graça genuí­na.' },
+                { title: 'A última chamada ao final do dia. ', content: 'A última chamada ao final do dia<br> Espero que seja tua,<br> Para sonhar-te minha lua.' },
+                { title: 'Sou consciente matéria humana ', content: 'Sou consciente matéria humana <br>Que se pretende inconsistente.' },
+                { title: 'Gosto de pessoas com palavra', content: 'Gosto de pessoas com palavra<br> E não instrumentos da treta.' },
+                
+                { title: 'Só admiro as atitudes corretas', content: 'Só admiro as atitudes corretas,<br> As outras não me espantam!' },
+                { title: 'Tenho a mania de roubar', content: 'Tenho a mania de roubar,<br> Palavras na sequência, <br>Por ordem de louvar<br> O momento da influência.<br><br> E em cansão<br> Reduzir pelo atalho, <br>O que de mim existe escasso.' },
+                { title: 'Caro amigo', content: 'Caro amigo<br>Se não me ligar<br> É um favor que me faz,<br> Estou reunido comigo' },
+                { title: 'Hoje apetece-me ler', content: 'Hoje apetece-me ler <br>Verdadeira poesia, <br>E não ser.' },
+                { title: 'Confessem o quão pequenos', content: 'Confessem o quão pequenos<br>Se sentem na minha presença' },
+                { title: 'Quero afeiçoar-me e não consigo', content: 'Quero afeiçoar-me e não consigo<br> O meu ser já não permite,<br> Somente expressões sentimentais<br> Em gritos de espíritos universais.' },
+                { title: 'Escalei demasiado em busca de glória', content: 'Escalei demasiado em busca de glória,<br> O cansaço apoderou-se da minha alma, <br>Não consigo reagir, não tenho memória.' },
+                { title: 'Sentem-me em frente a um piano', content: 'Sentem-me em frente a um piano<br> Tapem-me os olhos para não chorar,<br> As teclas musicais gemem por fim<br> O que de melhor de mim se escondeu, <br>A capacidade de criar neste engano.' },
+                { title: 'Tenho de assumir-me ao mundo', content: 'Tenho de assumir-me ao mundo,<br> Sou o poeta, o meu alimento<br> Preferido são as palavras, portanto<br> Não me estraguem o apetite profundo.' },
+                { title: 'Não quero pensar mais', content: 'Não quero pensar mais,<br> Somente ser dormente, <br>Ideia, por que não sais<br> De mim descontente? <br><br>Vai, procura uma fascinante<br> Que não seja tão fatigante.' },
+                { title: 'Sou o canto que encanta', content: 'Sou o canto que encanta<br> O manto e o conforto,<br> No olhar, o espanto<br> De um moribundo solto.' },
+                { title: 'Seres tu é muito pouco', content: 'Seres tu é muito pouco<br> Assim como eu que reparto.' },
+                { title: 'Eu não existo', content: 'Eu não existo<br> E mesmo assim<br> De mim não desisto.' },
+                { title: 'Eu já fui como eles', content: 'Eu já fui como eles<br> E não gostei de me ver,<br> Era um corpo sem peles <br>Descarnado a sofrer' },
+                { title: 'Oh! Minha querida mãe', content: 'Oh! Minha querida mãe,<br> Embala-me no teu colo,<br> Eleva-me deste solo.' },
+                { title: 'Na tentativa de ser nada', content: 'Na tentativa de ser nada<br> Fui uma alma aureolada.' },
+                { title: 'Lágrimas, levem-me a alma', content: 'Lágrimas, lavem-me a alma <br>De tanta tristeza.' },
+                { title: 'A poesia é um estado de alma', content: 'A poesia é um estado de alma,<br> Que me funde e acalma,<br> Na sua essência a forma<br> Dos meus diferentes olhares.' },
+                { title: 'Já repararam na palavra Universo?', content: 'Já repararam na palavra Universo?<br> A resposta digital nos meus dedos,<br> Mas não será única em verso' },
+                { title: 'Pouco interessa as reações', content: 'Pouco interessa as reações<br> Sobre o que escrevo,<br> As emoções alheias<br> Não irão alterar o seu relevo.<br><br> E eu não falarei em público,<br> É uma vaidade em lúdico.' },
+                { title: 'Coloco-me num patamar altivo', content: 'Coloco-me num patamar altivo<br> Porque preciso da sua altitude,<br> Para sentir-me pleno e emotivo.' },
+                { title: 'Só falo o mínimo e essencial', content: 'Só falo o mínimo e essencial<br>Numa educação social,<br> Os restantes conversam em manancial,<br> E eu por vezes sou um mero espetador<br> No meio de uma plateia em rumor.' },
+                { title: 'Não consigo viver no meio', content: 'Não consigo viver no meio<br> O meu lugar é nas pontas,<br> A sangrar pelas almas soltas<br>Que não sentiram o coração cheio.' },
+                { title: 'A vida num mistério esplendoroso', content: 'A vida num mistério esplendoroso, <br>Faz-me ser um rosto choroso.' },
+                { title: 'As palavras saídas da minha boca', content: 'As palavras saídas da minha boca<br> Sentem-se deslocadas e ocas,<br> Preferem a escrita meio louca,<br> Para se aconchegarem moucas.' },
+                { title: 'Serei audacioso', content: 'Serei audacioso<br> Em demasia, <br>Ou louco pela teimosia.' },
+                { title: 'Gosto de sorrisos discretos', content: 'Gosto de sorrisos discretos,<br> Em demasia são insensatos,<br> Perdem a naturalidade,<br> A genuinidade.' },
+                { title: 'No topo de uma montanha', content: 'No topo de uma montanha<br> Espero ser uma águia, <br>Sem infernos ou céus,<br> Para contemplar.' },
+                { title: 'Escreverei até o cansaço', content: 'Escreverei até o cansaço<br> Mental derrotar-me, <br>A morte irá transportar-me<br> Para outro nível de pensamento,<br> Certamente regozijar-se-á com a ideia de ser.' },
+                { title: 'Minha confidente aflita', content: 'Minha confidente aflita<br> Não receeis o meu silêncio,<br> A alma por vezes agita-se,<br> Na distância de um grito.' },
+                { title: 'Outrora em terna idade', content: 'Outrora em terna idade, <br>Reforçada pela chama,<br> Brinquei sem a vaidade <br>Sublime de quem ama.' },
+                { title: 'Menina de meus olhos lacrimejantes', content: 'Menina de meus olhos lacrimejantes<br> Dor de momentos agonizantes,<br> Descalça e desprendida<br> Pisas a marca da ferida.' },
+                { title: 'Quando as nuvens se afastarem', content: 'Quando as nuvens se afastarem<br> Verás o meu sorriso a brilhar,<br> Na estrela mais cintilante<br> As lágrimas a lavarem o teu rosto.' },
+                { title: 'A luta enfim', content: 'A luta enfim,<br> A minha e a tua história,<br> Escrita em papiros de cetim, <br>Altas letras de memória<br> Cravadas em lápides de marfim,<br> Pela vontade suprema da glória.' },
+                { title: 'Deixa-me chamar-te de Mãe-Pátria', content: 'Deixa-me chamar-te de Mãe-Pátria, <br>Teu filho saído das entranhas<br> Em hora comovida de dores tamanhas,<br> Volta a sentir o que não entendia.' },
+                { title: 'A minha voz que reclame', content: 'A minha voz que reclame<br> O canto humano,<br> O povo que me chame,<br> Seu puro engano.' },
+                { title: 'Puro de mim nestes momentos', content: 'Puro de mim nestes momentos<br> Grandiosos em nome do fim,<br> O início partiu da infância<br> E solto, atingiu maduro, sim<br> Na hora solene em ânsia,<br> Abandonou as vestes, os fingimentos.' },
+                { title: 'Na representação da alma', content: 'Na representação da alma<br>Sou o mendigo a vegetar,<br> Sou o rei a edificar,<br> Sou o olhar no palco das intenções.' },
+                { title: 'Viverei eterno', content: 'Viverei eterno<br> Na memória daqueles,<br> Que quiserem recordar.' },
+                { title: 'Os homens inventaram as armas', content: 'Os homens inventaram as armas<br>Para matar o irmão,<br> A linguagem para invocar a mentira<br> E desfrutar da destruição.' },
+                { title: 'Por vezes, na ânsia de pautar', content: 'Por vezes, na ânsia de pautar o que me invade a alma,<br> Chego a tropeçar na própria lógica dos pensamentos<br>E a discordância ortográfica prega-me algumas partidas<br>Essa euforia atropela-me na passadeira das ideias,<br> Neste próprio momento em que escrevo já me perdi<br>E o sentido que queria dar aos pensamentos desvia-se, <br>A ponto de se dirigirem em sentido contrário,<br> Voltando-se contra mim, como filhos inimigos<br>Que se unem para fazer frente ao seu próprio pai,<br> Esta caminhada cansa-me e anula-me.' },
+                { title: 'Raramente escrevo desta forma', content: 'Raramente escrevo desta forma,<br> Sinto que não tenho que dar explicações a ninguém!<br> Talvez esteja a ser grosseiro, mas é o que sinto.' },
+            ],
+            en: [
+                // Adicione as páginas em inglês conforme necessário
+            ]
+        };
+
+        function changeLanguage(language) {
+            currentLanguage = language;
+            showTitlePage();
+        }
+
+        function showTitlePage() {
+            $('#title-page').show();
+            $('#content-page').hide();
+            const chapterList = $('#chapter-list');
+            chapterList.empty();
+            bookPages[currentLanguage].forEach((chapter, index) => {
+                const listItem = $('<li>').addClass('list-group-item').text(chapter.title);
+                listItem.attr('data-index', index);
+                listItem.on('click', function () {
+                    showChapter(index);
+                });
+                chapterList.append(listItem);
+            });
+        }
+
+        function showChapter(index) {
+            $('#title-page').hide();
+            $('#content-page').show();
+            const chapter = bookPages[currentLanguage][index];
+            $('#chapter-title').text(chapter.title);
+            $('#book-content').html(addBr(chapter.content));
+            currentPage = 1;
+            updatePagination();
+        }
+
+        function updatePagination() {
+            const totalPages = bookPages[currentLanguage].length;
+            $('#page-info').text(`${currentPage}/${totalPages}`);
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                showChapterContent(currentPage);
+            }
+        }
+
+        function nextPage() {
+            const totalPages = bookPages[currentLanguage].length;
+            if (currentPage < totalPages) {
+                currentPage++;
+                showChapterContent(currentPage);
+            }
+        }
+
+        function showChapterContent(pageNumber) {
+            const chapter = bookPages[currentLanguage][pageNumber - 1];
+            $('#chapter-title').text(chapter.title);
+            $('#book-content').html(addBr(chapter.content));
+            updatePagination();
+        }
+
+        function addBr(text) {
+            return text.replace(/\n/g, '<br>');
+        }
+
+        $(document).ready(function () {
+            showTitlePage();
+        });
+    </script>
+</body>
+</html>
+
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+ 
+</body>
+</html>

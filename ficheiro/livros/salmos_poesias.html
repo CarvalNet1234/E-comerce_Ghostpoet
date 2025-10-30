@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GhostPoet</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        .pagination {
+            justify-content: center;
+        }
+
+        .book-page {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+
+        .sidebar {
+            border-right: 1px solid #ddd;
+            padding-right: 20px;
+            height: 100%;
+        }
+
+        .sidebar ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .sidebar li {
+            margin-bottom: 10px;
+        }
+
+        .sidebar a {
+            text-decoration: none;
+            color: #007bff;
+        }
+
+        .sidebar a:hover {
+            text-decoration: underline;
+        }
+
+        .content-container {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container mt-5 bg bg-dark">
+        <div class="d-flex justify-content-end mb-3">
+            <button class="btn btn-primary mr-2" onclick="changeLanguage('pt')">Português</button>
+            <button class="btn btn-primary" onclick="changeLanguage('en')">English</button>
+            <a href="../index.php"><button class="btn btn-secondary ml-2">Voltar</button></a>
+        </div>
+    </div>
+
+    <div class="container mt-5" id="title-page">
+        <h4 style="color: rgb(17, 22, 23);">Salmos - Poesias, &copy; 2008</h4>
+        <ul id="chapter-list" class="list-group">
+            <!-- Títulos dos capítulos serão inseridos aqui -->
+
+        </ul>
+    </div>
+
+    <div class="container mt-5 content-container" id="content-page">
+        <h4 id="chapter-title">Capítulo Título</h4>
+        <div class="book-page" id="book-content">
+            <!-- O conteúdo do livro será inserido aqui -->
+        </div>
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                <li class="page-item"><a class="page-link" href="#" onclick="prevPage()">Anterior</a></li>
+                <li class="page-item"><a class="page-link" href="#" id="page-info">1/3</a></li>
+                <li class="page-item"><a class="page-link" href="#" onclick="nextPage()">Próximo</a></li>
+            </ul>
+        </nav>
+        <button class="btn btn-primary" onclick="showTitlePage()">Voltar aos Títulos</button>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script>
+        let currentPage = 1;
+        let currentLanguage = 'pt';
+        const bookPages = {
+            pt: [
+            { title: 'Em jazigo sepultado desde meia-idade', content: 'Em jazigo sepultado desde meia-idade à espera que as hélices do universo aberto, às estrelas consigam elevar a imortalidade que fecundou, eternos, o amor e o afeto.' },
+            { title: 'Em noite cansativa', content: 'Em noite cansativa, surgiu uma placa luzidia cravada com uma imagem, que por ordens do sonho supus ser pura ilusão. Ignorei essa passagem e ao acordar vi que não, era realmente uma luz, ao vê-la em indiferença perdi a profecia e a sua crença!' },
+            { title: 'Não faço sentido', content: 'Não faço sentido. Assim que fizer, serei uma taça erguida a saciar a sede da humanidade. Após o néctar bebido, virá a eternidade.' },
+            { title: 'Oh! Humanidade, a maior dor', content: 'Oh! Humanidade, a maior dor ainda está para chegar. As lágrimas mais ardentes estão a formar-se na Universidade Maior. Do infinito, já começaram a rolar na minha face a prova em jeito de teste, digo, uma vez mais, irmandade não queiras tal curso, deixai para mim as suas disciplinas.' },
+            { title: 'Quando o sol se desvanecer', content: 'Quando o sol se desvanecer e a noite se forrar plena, surgirei eu em luz, infinita atividade de cena. Quando o amor se formar em véu, em minha imensidade serei teu, teu e teu.' },
+            { title: 'A minha visão completa', content: 'A minha visão completa impele-me a seguir os passos. Humanidade, compreende e aguenta. Estou a meros escassos momentos de um futuro puro.' },
+            { title: 'Eu sou aquele que não sorri', content: 'Eu sou aquele que não sorri, carrego a dor dentro de mim. A humanidade que nunca vi espera que brade neste latim. Para a libertar com um grito de honestidade, pautar nos registos e cantar os salmos da nova liberdade. Para que possa ser uma ave amistosa a sobrevoar os céus do universo, e, num voo rasante, cheirar a rosa perfumada, desarmada pelo verso.' },
+            { title: 'Passei a sentir a sua presença', content: 'Passei a sentir a sua presença, mas ainda não tive a coragem de proclamar a sua esperança. Dentro de mim não existe desconfiança, somente algum receio da receção alheia, ou serei eu com alguma dúvida na dança? os ritmos atuais são muito diferentes. A partilha em amor não figura na pauta, nem nas notas dos instrumentos musicais. A nova geração prefere, em contrapartida os ídolos sensacionais, os figurantes das revistas e jornais. Mas há-de chegar a hora e, em verdade, serei o cavaleiro do amor em lança, em arremesso a aniquilar a iniquidade. E, o que restar da humanidade, principalmente a que interiorizar que a vida, em si, é a única verdade. Será salva pela minha espada reluzente, que abandonarei, após cumprida a última batalha na longínqua frente. Onde curarei toda a gente doente que aceitar ser seu descendente, na proclamação da palavra terna e quente.' },
+            { title: 'Algumas caíram no chão', content: 'Algumas caíram no chão e num pretexto de egoísmo foram abafadas pela poeira. E a humanidade sentiu o ardor da sua cegueira. As cores de um clarão a formar um abismo e um arraial de feira. Com os carrosséis partidos na volta predileta da mentira. Numa tentativa suprema, convidam todo o inocente a fazer parte do seu esquema.' },
+            { title: 'Tenho coisas feias', content: 'Tenho coisas feias, magoadas, arrependidas e tristes, que não são memórias, são ideias. Momentos incertos de viver, de tanto insistirem em sofrer não me matam, fazem-me engrandecer. Com dor e cansaço, em aproximação pública sinto tudo, menos o embaraço. Tudo o mais esqueço, porque vivi, porque desisti e não resisti, somente à vida peço ter-te aqui. Num último adeus com brilho, despeço-me, vou ter com Deus, é hora de ser seu discípulo, filho. E pai da humanidade, na abertura dos caminhos em verdade.' },
+            { title: 'Diferente no modo de pensar e agir', content: 'Diferente no modo de pensar e agir, disseram que era em tudo sexual, portador de cancro, sida, e a rir ignoraram-me do contexto actual. Mensageiro de Cristo, capaz de aguentar com todas as injustiças implementadas, inclusive sofrer com as lágrimas choradas de todos os que não conseguiram amar. Não faz mal, o imenso perdão também faz parte das atitudes, habitam no meu coração como um mapa de virtudes. Onde as estrelas são um sem fim de oportunidades celestes secretas, que se dão a quem ousar de mim nas viagens das minhas descobertas.' },
+            { title: 'Estou a sufocar-me neste silêncio', content: 'Estou a sufocar-me neste silêncio, preciso de bradar aos sete ventos, para que leve o meu suplício e o disperse em movimentos. De preferência em ziguezague para despistar o percurso, e não permitir que se zangue ao reconhecer o discurso. Em plateia universal o olhar genuíno, ser aceite como tal a cantar o hino: a humanidade, a hora chegou. Tomba-te para o lado, faz greve a quem te usou. Toca a melodia do teu coração pelo timbre original, nos arraiais da manifestação. Não permitas ser o bobo da festa, a vida em ideia é uma imensa floresta, onde te podes encontrar, insisto, em família, partilha o pão, o vinho, o corpo e o sangue de Cristo.' },
+            { title: 'Todas as peças se encaixam', content: 'Todas as peças se encaixam num puzzle perfeito, a mensagem num sonho decifrado, a imagem. A sua voz de dinossauro finalmente rompeu a estratosfera e rugiu aqui como uma fera. No prado, em viagem de carro, Observo ao longe as silhuetas, são as que inspiram os poetas.' },
+            { title: 'Na lavoura secular, a prescrutar', content: 'Na lavoura secular, a perscrutar os melhores sons genuínos, que enalteçam o espírito a lutar e sentir os chamamentos divinos.' },
+            { title: 'Certo sei para o que vim', content: 'Certo sei para o que vim, pronunciar uma diferente glória capaz de rasgar as páginas da História e formar uma nova linguagem. Uma nova mentalidade plantada em jeito de árvore, para que cresça desde tenra idade com o sentido da igualdade. Para que faça a diferença e, em luta de descrença, vença o cansaço. Para que saia vencedora, com um abraço eterno de conforto, para que o corpo permaneça quente e unido com o laço.' },
+            { title: 'Deu-me a humanidade o suporte ', content: 'Deu-me a humanidade o suporte feito alicerce profundo, eu que aguente com a sorte que há-de varrer o mundo. Deu-me a consciência o lembrete em jeito de relógio universal, eu que bata às portas em sete e pinte as paredes de cal. Deu-me tudo, os raios do céu e, uma voz trovejante, ó sol, a Lua ainda não leu. Os sinais do universo trespassam as estrelas cadentes e fundem-se nas palavras em excesso.' },
+            { title: 'Não tenho memória', content: 'Não tenho memória para recordar o passado, porque sou a História no mais puro significado.' },
+            { title: 'Eu sou aquele que pretende ser', content: 'Eu sou aquele que pretende ser aos olhos dos que quiserem ver.' },
+            { title: 'Para que o bem triunfe neste reino', content: 'Para que o bem triunfe neste reino não será preciso muito mais, bastarão as notas de amor no hino para encantar os jovens actuais. E eu espero que a humanidade reflita sobre esta ideia, para que a melodia seja verdade na hora de reunião familiar, na ceia. E que o alimento seja agradecido em gesto de partilha e amor, eternamente bem aparecido Nosso Cristo, Jesus e Senhor.' },
+            { title: 'Serei deus da tormenta', content: 'Serei deus da tormenta feito gigante sofredor! esta terra não aguenta em entende o grau da minha dor. Sou tudo e de todas as conchas à beira mar, O olhar de diferentes modos, as lousas por cima do sepultar. Porque consigo ouvir os gemidos e a dor distante a chamar, a minha alma pertence aos sofridos que não conseguem chorar. Sou filho de um deus a caminhar em direcção ao reluzente esplendor, onde me espera um novo altar, Cristo a estender-me o seu amor.' },
+            { title: 'Desfolhada com carinho e ternura ', content: 'Desfolhada com carinho e ternura a fusão do mistério em brasão, surge em emoção e combustão na minha alma, a nomenclatura. Registo o início do novo império, em visão, ainda dentro do milénio, aqui neste terço de estrada conduzirei a humanidade a aceitar o final juízo.' },
+            { title: 'Que as lágrimas vertidas neste momento sagrado', content: 'Que as lágrimas vertidas neste momento sagrado possam libertar o fardo pesado e as almas sofridas possam gozar finalmente a paz serena e ser eternamente a ave amena, a sobrevoar os vales, os rios, os mares, entre infinitos reluzentes raios solares.' },
+ 
+ 
+            ],
+        en: [
+            { title: 'Chapter 1', content: 'Once upon a time, in a distant kingdom, there was a young prince who longed for adventures. He dreamed of exploring unknown lands and finding hidden treasures. But for now, he was stuck in the castle, studying with his tutor.' },
+            { title: '  ', content: ' ' },
+            { title: 'Chapter 3', content: 'With his heart full of excitement, the prince prepared for the journey. He said goodbye to his family and friends, promising to return with incredible stories and unimaginable riches. And so, he set off in search of the lost treasure, facing challenges and making new friends along the way.' }
+        ]
+        };
+
+        function displayPage(page) {
+            const bookContentElement = document.getElementById('book-content');
+            const chapterTitleElement = document.getElementById('chapter-title');
+            bookContentElement.textContent = bookPages[currentLanguage][page - 1].content;
+            chapterTitleElement.textContent = bookPages[currentLanguage][page - 1].title;
+            document.getElementById('page-info').textContent = `${page}/${bookPages[currentLanguage].length}`;
+        }
+
+        function goToPage(page) {
+            if (page >= 1 && page <= bookPages[currentLanguage].length) {
+                currentPage = page;
+                displayPage(page);
+                showContentPage();
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                goToPage(currentPage - 1);
+            }
+        }
+
+        function nextPage() {
+            if (currentPage < bookPages[currentLanguage].length) {
+                goToPage(currentPage + 1);
+            }
+        }
+
+        function loadChapters() {
+            const chapterListElement = document.getElementById('chapter-list');
+            chapterListElement.innerHTML = '';
+            bookPages[currentLanguage].forEach((page, index) => {
+                const li = document.createElement('li');
+                li.classList.add('list-group-item');
+                const a = document.createElement('a');
+                a.href = "#";
+                a.textContent = page.title;
+                a.onclick = () => goToPage(index + 1);
+                li.appendChild(a);
+                chapterListElement.appendChild(li);
+            });
+        }
+
+        function showTitlePage() {
+            document.getElementById('title-page').style.display = 'block';
+            document.getElementById('content-page').style.display = 'none';
+        }
+
+        function showContentPage() {
+            document.getElementById('title-page').style.display = 'none';
+            document.getElementById('content-page').style.display = 'block';
+        }
+
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            currentPage = 1;
+            loadChapters();
+            showTitlePage();
+        }
+
+        // Carregar capítulos ao carregar a página
+        loadChapters();
+    </script>
+</body>
+
+</html>

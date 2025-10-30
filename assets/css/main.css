@@ -1,0 +1,362 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom CSS for Ghost Poet */
+
+/* Base styles */
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #0a0a0a;
+  color: #f9fafb;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1a202c;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #fb923c;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #f97316;
+}
+
+/* Glass effect */
+.glass-effect {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Book card animations */
+.book-card {
+  opacity: 0;
+  transform: translateY(50px) scale(0.9) rotateX(10deg);
+  transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  will-change: transform, opacity;
+}
+
+.book-card.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1) rotateX(0deg);
+}
+
+.book-card .book-image {
+  transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  will-change: transform, filter;
+}
+
+.book-card.visible .book-image {
+  transform: translateY(0) scale(1) rotateY(0deg);
+}
+
+.book-card h3 {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.2s;
+}
+
+.book-card.visible h3 {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.book-card .text-gray-500 {
+  opacity: 0;
+  transform: translateY(15px);
+  transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.3s;
+}
+
+.book-card.visible .text-gray-500 {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.book-card .text-gray-800 {
+  opacity: 0;
+  transform: translateY(15px);
+  transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.4s;
+}
+
+.book-card.visible .text-gray-800 {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.book-card .fa-star {
+  opacity: 0;
+  transform: scale(0.8);
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.book-card.visible .fa-star {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.book-card.visible .fa-star:nth-child(1) { transition-delay: 0.5s; }
+.book-card.visible .fa-star:nth-child(2) { transition-delay: 0.6s; }
+.book-card.visible .fa-star:nth-child(3) { transition-delay: 0.7s; }
+.book-card.visible .fa-star:nth-child(4) { transition-delay: 0.8s; }
+.book-card.visible .fa-star:nth-child(5) { transition-delay: 0.9s; }
+
+.book-card.visible:hover {
+  transform: translateY(-10px) scale(1.02) rotateX(-2deg);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+.book-card.visible:hover .book-image {
+  transform: scale(1.05) rotateY(5deg);
+  filter: brightness(1.1) contrast(1.1);
+}
+
+.book-card.selected .book-image {
+  transform: scale(1.1) rotateY(10deg);
+  filter: brightness(1.2) contrast(1.2) saturate(1.2);
+  box-shadow: 0 15px 30px rgba(251, 146, 60, 0.3);
+}
+
+/* Ultra float animation */
+.book-card.visible {
+  animation: ultraFloat 10s ease-in-out infinite;
+}
+
+/* Number counter animations */
+.number-counter {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.number-counter.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.number-counter.animate {
+  animation: numberPulse 2s ease-in-out infinite;
+}
+
+.counter-text {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.counter-text.animating {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Form animations */
+.form-field {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.form-field.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Floating animation */
+.floating-animation {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* Book cover animations */
+.book-cover {
+  opacity: 0;
+  transform: translateY(50px) scale(0.9) rotateX(10deg);
+  transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  will-change: transform, opacity;
+}
+
+.book-cover.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1) rotateX(0deg);
+  animation: bookFloat 7s ease-in-out infinite;
+}
+
+/* Download button animations */
+.download-btn {
+  opacity: 0;
+  transform: translateY(0) scale(1);
+  transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.download-btn.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.download-btn:hover {
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 10px 20px rgba(251, 146, 60, 0.3);
+}
+
+.download-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Text animations */
+.text-animate {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.text-animate.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.section-animate {
+  opacity: 0;
+  transform: translateY(50px);
+  transition: all 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.section-animate.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Payment button animations */
+.payment-btn {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.payment-btn.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Search input styles */
+#bookSearch::placeholder {
+  color: #9ca3af !important;
+  opacity: 1 !important;
+}
+
+#bookSearch:focus::placeholder {
+  color: #fb923c !important;
+  opacity: 1 !important;
+}
+
+#bookSearch {
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #f9fafb;
+}
+
+#bookSearch:focus {
+  border-color: #fb923c;
+  box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.1);
+}
+
+/* Responsive animations */
+@media (max-width: 768px) {
+  .book-card.visible {
+    animation: mobileFloat 5s ease-in-out infinite;
+  }
+  
+  .book-card.visible:hover {
+    transform: translateY(-5px) scale(1.01);
+  }
+}
+
+@media (max-width: 480px) {
+  .book-card.visible {
+    animation: none;
+  }
+  
+  .book-card.visible:hover {
+    transform: none;
+  }
+}
+
+/* Custom utility classes */
+.bg-bg-card {
+  background-color: #1a1a1a;
+}
+
+.text-text-light {
+  color: #f9fafb;
+}
+
+.text-text-gray {
+  color: #d1d5db;
+}
+
+.accent-orange {
+  color: #fb923c;
+}
+
+.bg-accent-orange {
+  background-color: #fb923c;
+}
+
+.hover\:bg-light-orange:hover {
+  background-color: #f97316;
+}
+
+.border-accent-orange\/20 {
+  border-color: rgba(251, 146, 60, 0.2);
+}
+
+.bg-secondary-dark {
+  background-color: #1f2937;
+}
+
+.font-playfair {
+  font-family: 'Playfair Display', serif;
+}
+
+.font-inter {
+  font-family: 'Inter', sans-serif;
+}
+
+/* Tab styles */
+.tab-active {
+  background: linear-gradient(135deg, #fb923c 0%, #f97316 100%);
+  box-shadow: 0 4px 15px rgba(251, 146, 60, 0.4);
+}
+
+.tab-inactive {
+  background: rgba(55, 65, 81, 0.8);
+  transition: all 0.3s ease;
+}
+
+.tab-inactive:hover {
+  background: rgba(75, 85, 99, 0.8);
+}
+
+/* Form container animations */
+.form-container {
+  transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transform: translateX(0);
+}
+
+.form-container.slide-left {
+  transform: translateX(-100%);
+}
+
+.form-container.slide-right {
+  transform: translateX(100%);
+}
+
+#registerForm {
+  display: none;
+}
+

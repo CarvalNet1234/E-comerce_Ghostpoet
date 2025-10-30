@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GhostPoet</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        .pagination {
+            justify-content: center;
+        }
+
+        .book-page {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+
+        .sidebar {
+            border-right: 1px solid #ddd;
+            padding-right: 20px;
+            height: 100%;
+        }
+
+        .sidebar ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .sidebar li {
+            margin-bottom: 10px;
+        }
+
+        .sidebar a {
+            text-decoration: none;
+            color: #007bff;
+        }
+
+        .sidebar a:hover {
+            text-decoration: underline;
+        }
+
+        .content-container {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container mt-5 bg bg-dark">
+        <div class="d-flex justify-content-end mb-3">
+            <button class="btn btn-primary mr-2" onclick="changeLanguage('pt')">Português</button>
+            <button class="btn btn-primary" onclick="changeLanguage('en')">English</button>
+            <a href="../index.php"><button class="btn btn-secondary ml-2">Voltar</button></a>
+        </div>
+    </div>
+
+    <div class="container mt-5" id="title-page">
+        <h4 style="color: rgb(17, 22, 23);">Salmos - Libertação, &copy; 2008</h4>
+        <ul id="chapter-list" class="list-group">
+            <!-- Títulos dos capítulos serão inseridos aqui -->
+
+        </ul>
+    </div>
+
+    <div class="container mt-5 content-container" id="content-page">
+        <h4 id="chapter-title">Capítulo Título</h4>
+        <div class="book-page" id="book-content">
+            <!-- O conteúdo do livro será inserido aqui -->
+        </div>
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                <li class="page-item"><a class="page-link" href="#" onclick="prevPage()">Anterior</a></li>
+                <li class="page-item"><a class="page-link" href="#" id="page-info">1/3</a></li>
+                <li class="page-item"><a class="page-link" href="#" onclick="nextPage()">Próximo</a></li>
+            </ul>
+        </nav>
+        <button class="btn btn-primary" onclick="showTitlePage()">Voltar aos Títulos</button>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script>
+        let currentPage = 1;
+        let currentLanguage = 'pt';
+        const bookPages = {
+            pt: [
+            
+            { title: 'Cristo veio aconselhar-me', content: 'Cristo veio aconselhar-me para o seguir e para falar neste modo de ser, a chorar. Os dois anjos que enviou disseram-me: a tua hora chegou. E o que em mim se manifestou foi a humanidade que tanto amou.' },
+            { title: 'Finalmente encontrei-me', content: ' Finalmente encontrei-me, muitos anos à procura e, com tanta loucura, atingi o que desejei. A serenidade no coração, ao lado de Cristo posso dizer, com emoção, finalmente Existo.' },
+            { title: 'O mistério de Cristo revelou-se', content: 'O mistério de Cristo revelou-se, O rosto de menino triste então brilhou, e o mundo à sua volta transformou-se numa brincadeira que nunca mais findou. Agora homem, ainda com rosto de criança, Irradia a tonalidade luzente da esperança, mesmo quando cai, refere que as lágrimas choradas são pérolas nostálgicas da sua infância.' },
+            { title: 'Chegam a falar de Cristo ', content: 'Chegam a falar de Cristo como se se tratasse de uma aberração, sem saberem que a palavra “existo” surgiu de dentro do seu coração. A notícia da sua história ainda é proclamada pela humanidade, aquela que anseia a sua glória em alívio de toda a maldade.' },
+            { title: 'Sou a cruz de Cristo', content: 'Sou a cruz de Cristo feito suporte da humanidade, com os braços abertos resisto aos golpes da iniquidade. O meu sangue escorre pelas veias, os regos nos cultivos a florescer, o trigo e o pão nas ceias. Em jeito de partilha, a permitir a igualdade da humanidade.' },
+            { title: 'Cristo, a sinfonia ', content: 'Cristo, a sinfonia numa lição de música, Com as notas de fragor e agonia a transformarem a dor física. Numa melodia de coração bela e serena, com o amor a fazer de batuta na emoção da varinha de condão em flor. Que desabrocha pela primavera, com os raios de luz a incidirem em toda a atmosfera desta era.' },
+            { title: 'Por Cristo e em Cristo', content: 'Por Cristo e em Cristo, a serenidade do coração. A palavra é sua em oração. Sem ser minha intenção chorar mais a perda, prostro-me à sua manifestação. E que seja digno ascender a um espaço, onde finalmente me possa, em reflexo, reconhecer.' },
+            { title: 'Em certeza nunca esperaria ', content: 'Em certeza nunca esperaria ver a surgir, do infinito, Cristo, para minha salvação e alegria. Tudo o resto são manifestações da alma que procuram um lugar sereno e seguro, Para encostar os pesos pesados da fama.' },
+            { title: 'Cristo, em muitos momentos choraste em dor', content: 'Cristo, em muitos momentos choraste em dor, as lágrimas vertidas foram para regar a terra e preparar os homens para o teu esplendor. Não tem sido fácil, os milénios passam em ilusão, as gerações correm para fora e não vêem por dentro, o mais importante, a pureza, ficou pela intenção. E aqui jaz, sepultada no meu coração, a incendiar-se como um estandarte, Em recomenda aos povos, digo união. Irei continuar-te com mesura, dentro de mim, a imensidade que sinto, é plena de frescura.' },
+            { title: 'As suas dores são as minhas lágrimas', content: 'As suas dores são as minhas lágrimas que aqui se vertem em excesso e não existem no universo lenços suficientemente capazes de as secar, porque pertencem à humanidade que, suspensa, ficou à espera do meu chorar, só através dele podem libertar-se, para finalmente poderem cantar em assembleia a ode triunfal, a libertação do mistério de Cristo e da dor atual.' },
+            { title: 'Entre trompetes, violinos e harpas', content: 'Entre trompetes, violinos e harpas, Os musicais gemem notas de fulgor, nas melodias visionárias o amor ainda surge em dó e ré maior. E eu, em esplendor do Senhor a bradar a palavra esperada, nesta hora de intenso fervor já não sinto a alma pesada. É a minha alma a sentir-se aliviada, É a hora a aproximar-se, qual esposa em ânsia de núpcias, pela madrugada. É a palavra anunciada a despir-se dos preconceitos, e a deitar-se ao seu jeito, sossegada.' },
+            { title: 'Nos meus gritos', content: 'Nos meus gritos de alma se existe alguém, não consegue dizer que também ama. Se existe alguém além ao meu auxílio não vem, ou se calhar não lhe convém, ser visto como suporte de uma humanidade em Cristo.' },
+            { title: 'Acredito na igreja de Cristo', content: 'Acredito na igreja de Cristo, a actual está cheia de ornamentos fome, doença e, das duas, um misto. Nos rostos, milhares de sofrimentos em agonia e súplica, Vaticano, despe as vestimentas. Sai, e vai para o meio do povo, alimentar a esperança com comida, A gente está cansada e sofrida. Não te limites a bradar a palavra, desfaz-te das riquezas e, em exemplo, outros Te seguirão a tempo, sem templo.' },
+            { title: 'Oh! Cristo, trazei os deficientes', content: 'Oh! Cristo, trazei os deficientes, Eu insisto em torná-los diferentes.' },
+            { title: 'A saudade não me faz chorar ', content: 'A saudade não me faz chorar comigo em silêncio sei estar, numa reza genuína a meditar em agradecimento ao Senhor.' },
+            { title: 'Peregrinos da fé flamejante', content: 'Peregrinos da fé flamejante percorrei o meu caminho, não em dor, e sim em amor, não choreis mais, já bastam os icebergues desfazerem-se em lágrimas de rumo incerto.' },
+            { title: 'Epílogo', content: 'Epílogo agradecimentos ao poeta Alves Pinto pela sua participação no livro “Profecias”.' },
+             
+ 
+ 
+            ],
+        en: [
+        { title: ' ', content: ' ' },
+            { title: 'Chapter 1', content: 'Once upon a time, in a distant kingdom, there was a young prince who longed for adventures. He dreamed of exploring unknown lands and finding hidden treasures. But for now, he was stuck in the castle, studying with his tutor.' },
+            { title: '  ', content: ' ' },
+            { title: 'Chapter 3', content: 'With his heart full of excitement, the prince prepared for the journey. He said goodbye to his family and friends, promising to return with incredible stories and unimaginable riches. And so, he set off in search of the lost treasure, facing challenges and making new friends along the way.' }
+        ]
+        };
+
+        function displayPage(page) {
+            const bookContentElement = document.getElementById('book-content');
+            const chapterTitleElement = document.getElementById('chapter-title');
+            bookContentElement.textContent = bookPages[currentLanguage][page - 1].content;
+            chapterTitleElement.textContent = bookPages[currentLanguage][page - 1].title;
+            document.getElementById('page-info').textContent = `${page}/${bookPages[currentLanguage].length}`;
+        }
+
+        function goToPage(page) {
+            if (page >= 1 && page <= bookPages[currentLanguage].length) {
+                currentPage = page;
+                displayPage(page);
+                showContentPage();
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                goToPage(currentPage - 1);
+            }
+        }
+
+        function nextPage() {
+            if (currentPage < bookPages[currentLanguage].length) {
+                goToPage(currentPage + 1);
+            }
+        }
+
+        function loadChapters() {
+            const chapterListElement = document.getElementById('chapter-list');
+            chapterListElement.innerHTML = '';
+            bookPages[currentLanguage].forEach((page, index) => {
+                const li = document.createElement('li');
+                li.classList.add('list-group-item');
+                const a = document.createElement('a');
+                a.href = "#";
+                a.textContent = page.title;
+                a.onclick = () => goToPage(index + 1);
+                li.appendChild(a);
+                chapterListElement.appendChild(li);
+            });
+        }
+
+        function showTitlePage() {
+            document.getElementById('title-page').style.display = 'block';
+            document.getElementById('content-page').style.display = 'none';
+        }
+
+        function showContentPage() {
+            document.getElementById('title-page').style.display = 'none';
+            document.getElementById('content-page').style.display = 'block';
+        }
+
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            currentPage = 1;
+            loadChapters();
+            showTitlePage();
+        }
+
+        // Carregar capítulos ao carregar a página
+        loadChapters();
+    </script>
+</body>
+
+</html>

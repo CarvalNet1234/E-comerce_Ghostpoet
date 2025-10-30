@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GhostPoet</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        .pagination {
+            justify-content: center;
+        }
+
+        .book-page {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+
+        .sidebar {
+            border-right: 1px solid #ddd;
+            padding-right: 20px;
+            height: 100%;
+        }
+
+        .sidebar ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .sidebar li {
+            margin-bottom: 10px;
+        }
+
+        .sidebar a {
+            text-decoration: none;
+            color: #007bff;
+        }
+
+        .sidebar a:hover {
+            text-decoration: underline;
+        }
+
+        .content-container {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container mt-5 bg bg-dark">
+        <div class="d-flex justify-content-end mb-3">
+            <button class="btn btn-primary mr-2" onclick="changeLanguage('pt')">Português</button>
+            <button class="btn btn-primary" onclick="changeLanguage('en')">English</button>
+            <a href="../index.php"><button class="btn btn-secondary ml-2">Voltar</button></a>
+        </div>
+    </div>
+
+    <div class="container mt-5" id="title-page">
+        <h4 style="color: rgb(17, 22, 23);">Último Ciclo, &copy; 2008</h4>
+        <ul id="chapter-list" class="list-group">
+            <!-- Títulos dos capítulos serão inseridos aqui -->
+
+        </ul>
+    </div>
+
+    <div class="container mt-5 content-container" id="content-page">
+        <h4 id="chapter-title">Capítulo Título</h4>
+        <div class="book-page" id="book-content">
+            <!-- O conteúdo do livro será inserido aqui -->
+        </div>
+        <nav aria-label="Page navigation">
+            <ul class="pagination">
+                <li class="page-item"><a class="page-link" href="#" onclick="prevPage()">Anterior</a></li>
+                <li class="page-item"><a class="page-link" href="#" id="page-info">1/3</a></li>
+                <li class="page-item"><a class="page-link" href="#" onclick="nextPage()">Próximo</a></li>
+            </ul>
+        </nav>
+        <button class="btn btn-primary" onclick="showTitlePage()">Voltar aos Títulos</button>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script>
+        let currentPage = 1;
+        let currentLanguage = 'pt';
+        const bookPages = {
+            pt: [
+     
+          
+            { title: 'O assobio saiu do anonimato', content: 'O assobio saiu do anonimato e registou-se na pauta de música, na vergonha habitual de um novato foi humilde em não utilizar a dica. Guardou a jovialidade para o momento certo aquando convidado nas festas da cidade, em palco e em pleno concerto bradar ao mundo a sua intencionalidade. Ser suave em melodia nos momentos de alegria e quando a mágoa o apertar, largar as profundezas da sua alma aflita um grito estridente que provoque as ondas do mar. A ponto de revoltear o espaço afoito que mais parece a urna de um morto, a segredar às virgens de seu coito agora curvadas com olhar absorto.' },
+            { title: 'Lutar contra a corrente forte ', content: 'Lutar contra a corrente forte impelir o avanço, esta impaciência de sorte aplica um açoite ao roubado espaço. Em aviso de Perfeito na universidade menor a batuta estendida sobre a cabeça, a servir de carolo com sabor para que amanhã não esqueça. A lição estudada em livro de sabedoria o teste em prova de fim de curso, o diploma em tons de alegria a ditar as vozes no discurso.' },
+            { title: 'O mestre chama seus pupilos', content: 'O mestre chama seus pupilos em jeito de mãe galinha, orienta o grupo aos pulos e coloca-o todo na linha. A evitar que fuja o pintainho delimita o espaço circundante, as regras e a razão do juizinha em aulas de retórica desde terna idade. As menores criaturas criativas em crescimento do lado positivo, longe das forças negativas para não caírem em caminho destrutivo.' },
+            { title: 'Poesia gritante em nome do povo', content: 'Poesia gritante em nome do povo, dores tamanhas perpassam a alma em jeito de mártir ainda novo a aguentar a fúria da tempestade que reclama. O ditar a esse sujeito que o mundo anda à deriva, não é obrigado a ser perfeito em contas de IRS e IVA. E que todos fogem do diabo figura de gente que seduz, mas no fundo também é sabido que ninguém é de éter e luz. Todos pecamos e carregamos os nossos na lenta corrida à ambição, cavamos o futuro onde cairemos moços sedentos de longa idade em ilusão. Feito bandeira auriflante de pungente nação o olhar erguido em foco usuário, a iluminar os filhos do nosso coração os pequenos rebentos a saírem do fraldário. A gatinhar e aos tropeções orientar a vida com a ilusão dos tostões garantir à alma uma confissão, lutar para que no momento da partida o saldo seja positivo e que nenhuma instituição, vá cobrar a outro reino os juros porque está sujeita a levar uns trocos, que servirão em banquete de murros mesmo que ao sentir sejam ocos.' },
+            { title: 'A um pequeno passo ', content: 'A um pequeno passo de ser a gestação em tempos findos, o desabrochar de uma flor que outrora quis ter espinhos lindos. Provocar a dor aos distraídos aquando da sua intenção, verificar com os dedos iludidos a veracidade na sensação. Prestar serviços de protocolo aos demais embaixadores, até aos de má vontade a solo em obrigação de ordens maiores.' },
+            { title: 'A música nasceu em sete orações', content: 'A música nasceu em sete orações e no sangue humano fluiu, com a batida ritmada dos corações em adrenalina para o infinito fugiu. Em silêncio, espera que um génio a coloque entre as multidões, para intervir no milénio e sentir-se íntima nas ovações.' },
+            { title: 'Relação em emissão', content: 'Relação em emissão em jeito de apólice aberta, aventura e paixão feito acta adicional incompleta. As condições gerais humanas a ditar os artigos a cumprir, atitudes próprias com danos a agravar o futuro que há-de surgir. Nas oficinas, os salvados em discussão, se reconstruídos ou novos os segurados da nação. O capital em jeito de frota a ditar o prémio dos povos, se parcial ou total não importa. O recibo há-de receber e o valor liquidar, qual benefício de herdeiros cumprirá o acordo até terminar.' },
+            { title: 'Olhem só para as crianças', content: 'Olhem só para as crianças, soltas nas suas infâncias, a brincarem a vida nas danças ao ritmo das suas inocências. É nelas que o tempo realmente vive e nós, os mais velhos, escavamos as lembranças do fundo da memória, sobrevive! para que o testemunho seja, as esperanças. Os nossos verdadeiros diamantes brilham e iluminam a vida, os nossos futuros infantes triunfantes do infinito hão-de olhar de cabeça erguida. Bradar em voz tonitruante aos seus que iram nascer e crescer, filhos da nação agora são vocês, avante, e façam para que a vida vos faça merecer. Sempre e eternamente. '},
+            { title: 'A vida à espreita', content: 'A vida à espreita com os amigos circundantes, o movimento à procura de festa mas retido pelo receio de nada ser como antes. O isolamento feito opção de vida em retirado pensamento, a guardar a ideia partida em cárcere, o entendimento. Impedir o sentimento de mergulhar na piscina da fantasia, onde o sonho só permite nadar quem seja capaz de dizer bom dia!' },
+            { title: 'A impressão digital do universo', content: 'A impressão digital do universo feita uma história em verso. No laudo do poeta, o choro constante a transbordar o coração, a dor do mundo a navegar também por este continente, onde escreve em silêncio, mas não mudo. Pouco ou nada se irá alterar, a consciência há quem diga que morreu e jaz sepultada no altar. Conveniência, por onde caminhas? Eu! ando à deriva pelas margens do imaginário na esperança que um raio de inspiração me atinja e que me faça ser um homem a deixar o fraldário, e que tudo o mais não finja.' },
+            { title: 'O sol espraia seus tentáculos ', content: 'O sol espraia seus tentáculos e nas montanhas recolhido vive o mais resplandecente dos espectáculos. A natureza pura crua e nua na simplicidade perfeita.' },
+            { title: 'Na gare do continente', content: 'Na gare do continente, o adeus último, o bilhete pago em comoção, as despedidas em ambiente íntimo e a partida em passos de lentidão. A romaria em fila africana a ditar os feitos grandiosos, os doces lábios do açúcar de cana a amenizar os momentos chorosos. As nuvens feito transporte secular da alma, em carris térreos a urna a deslizar, o cheiro da terra macia, na cama o lençol castanho a cobrir o olhar.' },
+            { title: 'Grato o momento', content: 'Grato o momento pelo fragor que lhe causas, na autenticidade do sentimento desprende-se das asas. Mergulha no abismo étero Feito Mr. Men, Em acrobacias de atleta esperto no tumbling de fun. A divertir os ausentes sentados nas bancadas do silêncio, os deputados ingentes. A ler as notas os juízes em veredicto final, inocentes os petizes.' },
+            { title: 'Filho de um raio de infinita luz', content: 'Filho de um raio de infinita luz que se reflecte na morte, o ancião cicatriza a ferida, o pus, e olha a vida mais para norte. O Sul, ultra-povoado e desgastado já não oferece novas ambições, seu descendente anseia calado os trilhos de ouro e os milhões. Onde possa edificar um futuro luzente para os seus crescerem soltos, longe de todo o descrente que impossibilite o curso natural dos loucos. Os que têm ideias novas e diferentes, capazes de abrir fendas na cratera e conseguir incólumes, qual infantes, definir o momento de uma ingente era.' },
+            { title: 'No meio dos passeios as quitandeiras', content: 'No meio dos passeios, as quitandeiras e as tetas a balouçar na procura, as bocas da fome sentadas nas eiras à sombra da alma, árvore da frescura. De reduzido, o seu raio de acção o sol abrasador a queimar a pele, na falta de um natural peso de mão a evitar maior sofrimento, que sele. De, uma vez de todas seja uma caixa fechada onde não saia, a mensagem fique decifrável na vela que há-de marejar ao fundo da praia. Onde possa refrescar seus singelos pés de princesa africana e partir pela estrada, na procura de saldar a vida de lés a lés na conta corrente inacabada. O amanhã sempre com novas oportunidades, o negócio da fruta, das hortaliças, Obrigam a enganar com dificuldades as matutinas dores de preguiças. Sonham um dia ficar prostradas ao nada e vegetar por momentos, na letargia de uma fada vestida de coloridos ornamentos.' },
+            { title: 'Foram trinta verões, seguidamente a cólera', content: 'Foram trinta verões, seguidamente a cólera e a malária a cultivarem os campos, a população a correr estrada fora  e fugir para a capital dos santos. Recolheram-se aos montes, já cadáveres ficaram alguns, outros a olhar choraram e prostraram-se sem haveres. Para onde ir! Um lugar lindo sonharam. Um dia, ao chegarem a esse ermo ficaram eternamente gratos, longe do fumo, o cheiro do inferno que afugentou as solas dos sapatos. E os obrigou a palmar uns noncacos às rodas que se despenhavam, amarrados ao peito do pé e nas costas os sacos, a saltar de buraco em buraco, despedaçados. Sem conseguirem desviar-se do zumbido de ferro, com a alma perfurada, ficaram putrefactos à espera que o tempo os sepultasse, e que o enterro fosse em homenagem comunitária dos factos. Jus aos seus nomes e ao sacrifício de gerações que lutaram incessantemente, contra os malditos do vício que impediram o cultivo da semente. Nas províncias, impera agora nova regedoria, O soba organiza a aldeia, o governador controla os custos que ninguém diria altos e a reconstrução segue o seu clamor!' },
+          
+          
+          
+            { title: 'Ó Povo humilde a pedir', content: 'Povo humilde a pedir, a tua condição amputada não te impede de sorrir, quando na mão não tens nada. Como te governas com tão pouco? grita bem alto para teres mais direitos, se alguém apontar é louco, ignora o trejeito desses sujeitos. Eles só querem a tua condição para governarem à vontade, possuir toda e qualquer herdade e impedir que tenhas também ambição. Conseguir uma digna vida para os teus filhos terem educação, na penosa batalha da orientação que valha a pena a tua vida sofrida.'},
+            { title: 'Recolhido rosto entre as palmas', content: 'Recolhido rosto entre as palmas mãos gretadas entreabertas. Um raio de luz, ao longe as chamas a queimar outras almas incertas. Inquietas, o intimo congestionado, o tráfego inerte, passeia a urna. Num carro alegórico, ornamentado em ouro, que supérfluos, que fortuna! a fila em proporções de coluna atingem a fronteira, a barreira. A diferença em ser a professora que nunca esqueceu ser aluna. Nos tempos de escola ainda menina jogava à cabra cega e ao catrapone. Nos recreios curtos, soava a campainha em jeito de recolher obrigatório.  Para que a aprendizagem em oratório pudesse evoluir na escrita, sem copianço.' },
+            { title: 'Faz calor nestes dias de chuva intensa', content: 'Faz calor nestes dias de chuva intensa, o ritmo acelerado do povo, lado a lado os candongueiros em estado de crença a ganhar os Kwanzas, o cobrador amado. Sua voz ao longe! Maianga, Maianga, anda mana, sobe paizinho, um cenário genuíno sem zanga em timbre de terno carinho. Na paragem sai, fica, outros entram, sempre a mesma rotina. Vamos a cobrar, aí á frente toma o troco! e a música em batida a ritmar. O kizomba, o kuduro, os graves os ouvidos a furar, baixa só, estou a telefonar, não me ouves? estou a vir, você insiste em chatear. Me liga, não tenho saldo. Uma frase feita, a oferta em anúncio de televisão, na boca do povo, a voz certa.' },
+            { title: 'Em Cristo o conselheiro', content: 'Em Cristo o conselheiro feito agente de seguros, a orientar a vida primeiro. Deus não assegurou o risco como se queria e todos, a pensarem-se isentos, tiveram que pagar a franquia. Uns com a alma dilacerada, outros com a cara assanhada pelas mãos de uma apaixonada. E assim vai o mundo a mentir, um tratado de alma impossível de sarar, o golpe é profundo. Vão ser precisas muitas gerações, o universo estendido ao excesso um dia quiçá pereça e nasçam novos embriões. Com auto-inteligência para anular o mal hereditário, que invisível, na suficiência, é capaz de roer as entranhas até do mais ingente triunfador, que se acha eterno nas façanhas qual criança inocente, alheia ao dissabor.' },
+            { title: 'A união familiar', content: 'A união familiar o lar, as gerações, a labuta, o trigo a ceifar, o conforto nos corações. Os elos fortes e coesos as mentes clarificadas, a aguentar a ilusão em fúria nos olhos os faróis acesos. Máximos a cegar os de frente que não conseguem se desviar, nas valetas encontram a má sorte.' },
+            { title: 'O destino jaz', content: 'O destino jaz sepulto compactado em espaço térreo, na ânsia de um abraço de vulto envia um mensageiro aéreo. É a morte anunciada que paira no universo, em pacto de silêncio, calada, na melhor ode esfaqueia o verso. A desejar o momento oportuno sangra a sombra natural, o punhal de gatuno na nova mansão universal. A urna fechada, o corpo frio em reflexão permanente, a alma a marulhar no rio e a desaguar na corrente quente.' },
+            { title: 'Violino, nas tuas cordas', content: 'Violino, nas tuas cordas as veias em melodia, o sangue em choro lateja o pulsar de uma sinfonia. Talvez surja numa canção a verdadeira história, e plena de emoção cante o hino da glória. Violino, ao som dos teus acordes as lágrimas ao rodopiar atingem velocidades-recorde. E no final, a meta é daqueles que, no incerto, foram a descoberta.' },
+            { title: 'Onde está o gozo', content: 'Onde está o gozo de suar com uma arma na mão? se ainda és humano dispara esse tiro para o chão. Porque podes matar um filho teu por engano e viver não conseguirás com esse profundo dano. Nessas montanhas, com as armas não atingirás façanhas. Somente um esventrar, cadáver sem entranhas.' },
+            { title: 'Governo, as crianças', content: 'Governo, as crianças precisam de escolas, não podem desenhar no chão a comida e as esmolas. Governo, as crianças precisam de conforto, não podem viver suspensas em valetas com o olhar absorto. Precisam de orientação, precisam de educação, classes de aulas para aprender a ler, escrever e cantar. Precisam de espaços para brincar soltas em pura inocência, crescer com um terno olhar num futuro de homens com existência.' },
+            { title: 'Saber que morrem anualmente ', content: 'Saber que morrem anualmente dois milhões de crianças, fica com esta ideia na mente e não esqueças este continente. Saber que guerrilheiros comem corações de crianças, para que um feitiço qualquer funcione em jeito de vitórias. Onde está a humanidade? A dormir, deitada sobre sangue nas camas da comunidade.' },
+            { title: 'Existem momentos suspensos ', content: 'Existem momentos suspensos na ânsia de ser absorvidos, num adeus de lenços, feito romaria em procissão, choram baixinho e comovidos pelo silêncio dar-lhes ouvidos. De mão em mão crêem numa nova nação, a que dirá, abre-te coração. A partilha em jeito de encomenda pelo amor infinito, nas horas aflitas nunca as bato, são as boninas. Apesar de serem as meninas de um pai chato.' },
+            { title: 'Não basta ser', content: 'Não basta ser, o olhar prostrado no vazio. O túnel em jeito de audição humana. As palavras feitas veículos, a alta velocidade. Já não existe radar capaz de fixar as infracções mentais. As verbais tornaram-se sensacionais feitos ídolos dos jornais.' },
+            { title: 'O mundo não respeita', content: 'O mundo não respeita, o verdadeiro fica na penumbra feito manto misterioso, em seita nos castelos antigos deslumbra. Os que o ouvem em silêncio gesticulam em vénia, mas a glória, essa luz tracejante, só ilumina a alma na escrita, maldita em memória.' },
+            { title: 'Nesta era desconcertante', content: 'Nesta era desconcertante rolam cabeças cravadas de setas, belas avenidas de sangue a nação em figurante. As valetas feito habitação universal, os estafetas correm em muletas e entregam a mensagem rural, fechada em envelopes de caretas. Cada qual o reflexo do momento, uns crianças e os dedos de chupetas, outros mais velhos com o olhar desatento a lembrar os saudosos profetas.' },
+            { title: 'Um violino, um piano e uma flauta', content: 'Um violino, um piano e uma flauta, que mais faz falta? o terceto perfeito nas horas aflitas, ó alma, porque tanto gritas? o mundo continua dormente em corpo formigueiro, o olhar ausente e descrente, não mais humilde em criar.' },
+            { title: 'Tudo é tão pouco', content: 'Tudo é tão pouco, na admiração o olhar anseia também em ser o que nunca conseguiu romper,  pela falta de um rasgo de inspiração! Não, foi somente mais uma vítima da própria condição, acreditou em vãs ideias  e de dívidas o deixou a vida cheia. Não conseguiu largar as correntes tornando-o prisioneiro da falta, mas o desejo mora dentro da malta. E todos os dias ao final de tarde viaja até ao mundo da fantasia, onde se vê infante e não cobarde. Assim vive na ilusão, Igual a todos, eu na minha, longa noite, a alma se aninha. E deitada no chão, por tudo ser tão pouco a um passo de um louco!' },
+            { title: 'Falta a coragem', content: 'Falta a coragem de mandar tudo para o caralho, tomados escravos da nova imagem os autómatos do trabalho. Seguem acorrentados na ilusão de ser mestres da profissão, fazem dos outros um milhão e nos seus cofres nem um tostão! sugados até as entranhas da alma e desconsiderados pela vergonha,  quando por si tentam a fama não saem da ilusão, que bandalha!' },
+            { title: 'Caso os rios tivessem vida', content: 'Caso os rios tivessem vida, seriam os mantos a cobrir o rasto da sinuosa estrada. E alagavam as ambições, mesmo antes de surgirem no ventre das ilusões. Caso as pedras tivessem vida, seriam rodas lentas nas tormentas da subida. E despenhavam-se no precipício, mesmo antes da noção de ser o fim do próprio início.' },
+            { title: 'Herói do mal', content: 'Herói do mal, em silêncio da tua vaidade continuas a triturar o sal, que escorre líquido pelas veias da humanidade. Teu ar altivo e triunfal será esmurrado pela escrita da minha mão, sem o receio de um dia vir a ser amputada.' },
+            { title: 'Um pé á frente', content: 'Um pé á frente, outro atrás, o olhar ao nível da candura à volta outra vez rapaz! rodopiar ao som e bater no soalho, não se importa o carvalho. A força da humanidade em todo o trabalho.' },
+            { title: 'Quem vai parar com estas mortes', content: 'Quem vai parar com estas mortes tombadas pela ignorância das patentes, quem vai permitir o crescimento dos filhos e evitar que primam o gatilho. Não te rias, cheiram mal os teus dentes. '},
+            { title: 'Todos os momentos', content: 'Todos os momentos foram vividos muito antes, ao serem partilhados às vezes são inquietantes. Falta-lhes a magia a um flash de explosão, a ser euforia, adrenalina pura, emoção e intenção.' },
+           
+           
+            { title: 'A cruzada sem retorno', content: 'A cruzada sem retorno, o coração estilhaçado feito um monstro sem corno, com o beiço babado. É a saliva amarga, que escorreita desliza e ao cair no livro se esmaga. Palavra triste que reclama  ao sentimento o argumento violento, sem perceber que a lama, é a sua banha, a cama da opulência que em silêncio se ganha.' },
+            { title: 'Quando não houver fome', content: 'Quando não houver fome e crianças a reclamar um nome, quando os deficientes indesejados também forem integrados. Então sim, dos interesses da humanidade alguns já estarão manifestados.' },
+            { title: 'Angustiado fica o momento', content: 'Angustiado fica o momento pela indiferença do bem amado, que ao caminhar desatento não olha para cima de lado. À janela, por trás da cortina está um tesouro ignorado, na ânsia genuína de menina adolescente, o coração acelerado. Na ilusão ignora um dia ser mulher, digna esposa, amante horária, fugitiva diurna e conhecer a dupla face arbitrária. Uma vez sem exemplo a trair os votos sagrados, ou devota do templo em devaneios misturados!' },
+            { title: 'Em silêncio pela penumbra', content: 'Em silêncio pela penumbra, a rastejar feito um soldado e evitar as balas dos humanos. Os olhares profanos, que pela intensidade foram feitos de canos, a mil anos. E pelo cheiro nauseabundo, fabricados nos esgotos onde bóiam os ratos mortos.' },
+            { title: 'Deixemos-nos de enredos florescentes', content: 'Deixemos-nos de enredos florescentes, o filme actual é para questionar, humanidade assim não se pode continuar. A representação neste palco está mais que vista, em revista e meditação reconhece, foste um arco. No combate diário esqueceste que a íris precisava de ser pintada, no dia em que te reconheceste o espelho disse, não és nada. Nem um reflexo distorcido pelo beicinho mimado, que outrora convencido surgia em queixo do bem amado.' },
+            { title: 'Livros em branco absorvam', content: 'Livros em branco absorvam, a alma em manifestações necessita vomitar as ilusões. Em alivio da humanidade não consegue criar laços, para que livremente sem embaraços, possa dizer, é verdade o diálogo sempre acontece quando existe alguém que nos tece, e nos envolve na sua teia ilusionista que nos faz ser do mundo, eterno artista.' },
+            { title: 'Pelas teclas do piano as impressões digitais', content: 'Pelas teclas do piano as impressões digitais, os vestígios de sangue insano as notas de fragor actuais. E por muito que se cante em tonalidade singela, haverá sempre quem espante a uive em jeito de cadela.' },
+            { title: 'Na vida tudo está distorcido ', content: 'Na vida tudo está distorcido feito marketing e negócio, até a educação em alarido se tornou retórica em vicio. O que importa dela é o ensino porque pouco mais lhe resta, senão ser esforço de menino no meio de uma sala modesta.' },
+            { title: 'Dissecam toda a gente', content: 'Dissecam toda a gente como de cadáveres se tratasse, vasculham silenciosamente com receio que não lhes bastasse. São os Senhores! Ficaram retidos na ideia fóssil de seus ancestrais, o mundo está em mudança e sentidos e precisa de novos regentes actuais. Não pode permanecer encurralado pela máfia e o vício, tem de se libertar, O olhar nivelado espera ser conquistado pelo novo horizonte onde seja possível edificar. Uma nova mentalidade com regras iguais, a humanidade a não chorar mais por carinho nem comer os restos deixados pelos animais.' },
+            { title: 'As palavras desenvolvidas neste verso', content: 'As palavras desenvolvidas neste verso por vezes sem intenção atingem o excesso. Sabendo que no infinito já não existe espaço suficiente para a dimensão do seu abraço, lançam-se em arremesso do que crêem desfazendo-se em poeira céptica, os olhos enigmáticos que tudo vêem inclusive a morte da cor política.' },
+            { title: 'A infância, plenos pulmões', content: 'A infância, plenos pulmões expirados nas veias, o vigor da juventude nas ilusões vividas a meias. Nas brincadeiras próprias de quem sonhava ser, um dia a plenitude de viver as alheias e as cópias. E guardar para si as originais para no momento incerto partilhar, com a magia de um insecto a flor mais perfumada, o amor. E infinitamente feliz voar nesse reino  sem a mínima desconfiança, que o néctar inalado seria em excesso o choro e a dor a formar uma aliança.' },
+            { title: 'Viver na mais pura inocência', content: 'Viver na mais pura inocência, na ideia da sua plenitude sem arremessos de instância. À vontade, sem sede de futuro na lavoura secular, em descendência partilha de safras e ambiente seguro. Nas danças dos arraiais, a elegância das modas pelos passos das moças, as tais. Que afrontam o coração em desejo maior, carnal, nas eiras longe da multidão. Onde a entrega plena rebenta com as cores da face morena em serena luz matinal acorda a vontade...' },
+            { title: 'As cinzas divididas em sete', content: 'As cinzas divididas em sete lamparinas à deriva pela corrente, o destino as compromete sem saber que o fim ao entardecer, é somente uma escala, uma nova nota musical a tocar no coração, que em pranto de canto na cova presta à vida o regozijo de uma canção. Feita melodia serena, amena e terna em jeito de um carinho de filho, a afagar o rosto da face na novena.' },
+            { title: 'Hoje não deveria ser dia de escrita', content: 'Hoje não deveria ser dia de escrita, mas o que fazer a esta desdita que não liberta a mente da sua vontade maldita. Assim reúnem-se em jeito de soldados umas já generais as supremas dos ais, outras mancebas em tímidos desabafos. Com receio de exporem os seus sentimentos,  a inquisição que em silêncio desaprove a sua originalidade e humildade dos momentos.' },
+            
+            
+            { title: 'Diz-se que no silêncio', content: 'Diz-se que no silêncio não se pode fazer uso da palavra, mas como, se o pensamento voraz procura incessante a sua textura? a mente infinita, redesenha o quadro da sua loucura, com diálogos que nunca sentiram um grau de mesura!' },
+            { title: 'Se existem momentos magnificentes', content: 'Se existem momentos magnificentes um deles é a partilha, pouco mais importa e pouco mais resta. Os teus em timbre de festa, são os milhares dispersos na imensa escrita da floresta. Se existem momentos perfeitos um deles és tu, todos os outros tornam-se obsoletos.' },
+            { title: 'Não me falem de amor', content: 'Não me falem de amor, geme em silêncio o universo e a reter toda a sua dor, para um dia em arremesso. Acertar de vez em quem o fez, para que sinta também em seu peito a perfuração, em vez de somente vociferar em jeito de oração, além. Aqui, caem os sonhos de toda uma nação em timbre de uma cansada melodia, a lenga-lenga é sempre a mesma, não existe alteração, o último século nunca pensaria. A falta de comunicação, o egoísmo, a razão que um raio a parta, e reparta para alguém, um feixe faz falta, a este cego planeta, que caminha em muletas de embaraço, pela dificuldade de um abraço.' },
+            { title: 'Afinal a noite ao proceder ', content: 'Afinal a noite ao proceder não registou as estrelas, o sonho ficou por surpreender no sopro das mil caravelas. Nos mares serenos, as almas deleitam-se pelo nada e aos puros enganos. Apesar do esforço do dia o sonho continua desvanecido, nem um raio azul de alegria para saborear o mais apetecido. A vida em partilha na cauda de um cometa, vagueia distante deste planeta.' },
+            { title: 'Ignorância em jeito de educação', content: 'Ignorância em jeito de educação, bons modos nas atitudes a ludibriar a comitiva, que perpassa sensibilizada e emotiva. A pensar dignos os momentos, os atos de teatro em palco a provocar aplausos de fingimentos.' },
+            { title: 'Esta inconsciência ciente', content: 'Esta inconsciência ciente que se ilude ser consciente, vai atrás da evolução e perde-se porque a sua aptidão é desvanecer-se. Sem deixar rasto, persegue o movimento nas sombras do nada, iluminada pelo sol da meia-noite, com o cansaço do tempo adormece serena na brisa do sul.' },
+            { title: 'Este despertar nas madrugadas', content: 'Este despertar nas madrugadas são mil almas indesejadas, que gritam suas dores pela inveja dos olhares. Procuram um casario para se protegerem do frio.' },
+            { title: 'Este olhar baço dos homens', content: 'Este olhar baço dos homens que entristece o mundo, torna-se universal em vagens de um grito visceral e profundo. Em sepulto sofrimento crave às raízes de um desabrochar, a abertura do universo pela chave do segredo que se ousou calar.' },
+            { title: 'O capim outrora seco', content: 'O capim outrora seco cresce nesta hora verdejante, com a vontade suprema de um eco segreda ao vento, seu eterno amante. Carinhosamente sopra com cuidado, não vá a má sorte proferir brisas de mal fadado e suas raízes germinarem da morte. Com água abundante difícil entre os regos a miséria, a contornar o limite do redil esbracejando na sua artéria.' },
+            { title: 'Em entrevista ao imaginário', content: 'Em entrevista ao imaginário a principal questão colocada, a origem do brilho do seu solário é suprema ou meramente alugada? a mente cobra o tempo limitado ou cede eternamente as viagens paralelas? para que esteja calado junto das ombreiras das janelas. Em jeito de prisioneiro de fronteira mantém-se atento à fuga, na primeira oportunidade sairá da ratoeira apôs comer o queijo e a jinguba.' },
+            { title: 'Ser uma alma iluminada ', content: 'Ser uma alma iluminada por conseguir registrar o sentimento! na verdade uma alma penada reduzida a um ardente condimento. Que em uso no prato da vida serviu para ludibriar o paliativo, quando, no intimo, a ferida nua na ânsia de um curativo.' },
+            { title: 'Toda a humanidade é uma criança', content: 'Toda a humanidade é uma criança; quando se diz a uma menina de cinco anos, oh! Filha ainda és pequenina, O que recebemos em resposta? Não, pai, eu já sou grande! Sonhar é crescer numa quimera, O suficiente na distancia, e em inocência nunca atingir a fase adulta.' },
+            { title: 'leitura feita somente em estátuas,', content: 'leitura feita somente em estátuas, ruas com inscrições nas tabuletas. O passado registado, a relembrar os escritores, os poetas, os que sofreram em antecipação. Só resta a sujidade do tempo Para apagar de vez o seu descontentamento.' },
+            { title: 'Nascidos de um ventre sagrado,', content: 'Nascidos de um ventre sagrado, na esperança de conhecer empiricamente o melhor lado. Mas a vida, com o seu sabre cortou e feriu, bem fundo, o sonho profundo.' },
+            { title: 'As cores da tua bandeira junto ao peito', content: 'As cores da tua bandeira junto ao peito, O vermelho vivo em coração palpitante, a fogueira ardente de cada filho emotivo. Em nome de todo o negro (preto) que tombou em desespero secreto.' },
+           
+
+        { title: '', content: '' },
+            ],
+        en: [
+            { title: 'Chapter 1', content: 'Once upon a time, in a distant kingdom, there was a young prince who longed for adventures. He dreamed of exploring unknown lands and finding hidden treasures. But for now, he was stuck in the castle, studying with his tutor.' },
+            { title: '  ', content: ' ' },
+            { title: 'Chapter 3', content: 'With his heart full of excitement, the prince prepared for the journey. He said goodbye to his family and friends, promising to return with incredible stories and unimaginable riches. And so, he set off in search of the lost treasure, facing challenges and making new friends along the way.' }
+        ]
+        };
+
+        function displayPage(page) {
+            const bookContentElement = document.getElementById('book-content');
+            const chapterTitleElement = document.getElementById('chapter-title');
+            bookContentElement.textContent = bookPages[currentLanguage][page - 1].content;
+            chapterTitleElement.textContent = bookPages[currentLanguage][page - 1].title;
+            document.getElementById('page-info').textContent = `${page}/${bookPages[currentLanguage].length}`;
+        }
+
+        function goToPage(page) {
+            if (page >= 1 && page <= bookPages[currentLanguage].length) {
+                currentPage = page;
+                displayPage(page);
+                showContentPage();
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                goToPage(currentPage - 1);
+            }
+        }
+
+        function nextPage() {
+            if (currentPage < bookPages[currentLanguage].length) {
+                goToPage(currentPage + 1);
+            }
+        }
+
+        function loadChapters() {
+            const chapterListElement = document.getElementById('chapter-list');
+            chapterListElement.innerHTML = '';
+            bookPages[currentLanguage].forEach((page, index) => {
+                const li = document.createElement('li');
+                li.classList.add('list-group-item');
+                const a = document.createElement('a');
+                a.href = "#";
+                a.textContent = page.title;
+                a.onclick = () => goToPage(index + 1);
+                li.appendChild(a);
+                chapterListElement.appendChild(li);
+            });
+        }
+
+        function showTitlePage() {
+            document.getElementById('title-page').style.display = 'block';
+            document.getElementById('content-page').style.display = 'none';
+        }
+
+        function showContentPage() {
+            document.getElementById('title-page').style.display = 'none';
+            document.getElementById('content-page').style.display = 'block';
+        }
+
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            currentPage = 1;
+            loadChapters();
+            showTitlePage();
+        }
+
+        // Carregar capítulos ao carregar a página
+        loadChapters();
+    </script>
+</body>
+
+</html>

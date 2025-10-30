@@ -1,0 +1,235 @@
+{
+  "info": {
+    "name": "Ghost Poet - PayPal API",
+    "description": "Coleção Postman para testes da API PayPal do sistema Ghost Poet",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "ASGNCxjoJpRK2XAop8dlcgzftUYM3D5FXQkj-PCR_VQuv9N-3ALdmadenIQkZJ1ibSjTBHaGYhHp_jF7",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "EIvILjfPthizbnoicrvduLqEX92-huP_szM6QYFL5piQGx9QDwsG0_P4gh0YXRUQOSOjmns-X4ws9V9W",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://api.sandbox.paypal.com",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Obter Access Token",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Accept-Language",
+            "value": "en_US",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "client_credentials",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/v1/oauth2/token",
+          "host": ["{{base_url}}"],
+          "path": ["v1", "oauth2", "token"]
+        },
+        "description": "Obter token de acesso para autenticação"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    const response = pm.response.json();",
+              "    pm.collectionVariables.set('access_token', response.access_token);",
+              "    console.log('Access Token salvo:', response.access_token);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Criar Pedido",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}",
+            "type": "text"
+          },
+          {
+            "key": "PayPal-Request-Id",
+            "value": "{{$randomUUID}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"intent\": \"CAPTURE\",\n  \"purchase_units\": [\n    {\n      \"reference_id\": \"PUHF\",\n      \"amount\": {\n        \"currency_code\": \"EUR\",\n        \"value\": \"35.00\"\n      },\n      \"description\": \"Compra de Livros - Ghost Poet\",\n      \"custom_id\": \"GHOST_POET_BOOKS\",\n      \"items\": [\n        {\n          \"name\": \"Livro Digital\",\n          \"unit_amount\": {\n            \"currency_code\": \"EUR\",\n            \"value\": \"35.00\"\n          },\n          \"quantity\": \"1\",\n          \"description\": \"Acesso digital anual aos livros\",\n          \"category\": \"DIGITAL_GOODS\"\n        }\n      ]\n    }\n  ],\n  \"application_context\": {\n    \"brand_name\": \"Ghost Poet\",\n    \"landing_page\": \"NO_PREFERENCE\",\n    \"user_action\": \"PAY_NOW\",\n    \"return_url\": \"http://localhost/versaoFinal/paypal_return_fixed.php?success=true\",\n    \"cancel_url\": \"http://localhost/versaoFinal/carrinho.php\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/v2/checkout/orders",
+          "host": ["{{base_url}}"],
+          "path": ["v2", "checkout", "orders"]
+        },
+        "description": "Criar um novo pedido no PayPal"
+      }
+    },
+    {
+      "name": "3. Capturar Pagamento",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}",
+            "type": "text"
+          },
+          {
+            "key": "PayPal-Request-Id",
+            "value": "{{$randomUUID}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/v2/checkout/orders/{{order_id}}/capture",
+          "host": ["{{base_url}}"],
+          "path": ["v2", "checkout", "orders", "{{order_id}}", "capture"]
+        },
+        "description": "Capturar pagamento de um pedido aprovado"
+      }
+    },
+    {
+      "name": "4. Obter Detalhes do Pedido",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/v2/checkout/orders/{{order_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["v2", "checkout", "orders", "{{order_id}}"]
+        },
+        "description": "Obter detalhes de um pedido específico"
+      }
+    },
+    {
+      "name": "5. Teste Sistema Simples (_xclick)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://www.sandbox.paypal.com/cgi-bin/webscr?cmd=_xclick&business=sb-ghostpoet@business.example.com&item_name=Compra+de+Livros+-+Ghost+Poet&amount=35.00&currency_code=EUR&return=http://localhost/versaoFinal/paypal_return_fixed.php?success=true&cancel_return=http://localhost/versaoFinal/carrinho.php&no_shipping=1&no_note=1&lc=PT",
+          "protocol": "https",
+          "host": ["www", "sandbox", "paypal", "com"],
+          "path": ["cgi-bin", "webscr"],
+          "query": [
+            {
+              "key": "cmd",
+              "value": "_xclick"
+            },
+            {
+              "key": "business",
+              "value": "sb-ghostpoet@business.example.com"
+            },
+            {
+              "key": "item_name",
+              "value": "Compra de Livros - Ghost Poet"
+            },
+            {
+              "key": "amount",
+              "value": "35.00"
+            },
+            {
+              "key": "currency_code",
+              "value": "EUR"
+            },
+            {
+              "key": "return",
+              "value": "http://localhost/versaoFinal/paypal_return_fixed.php?success=true"
+            },
+            {
+              "key": "cancel_return",
+              "value": "http://localhost/versaoFinal/carrinho.php"
+            },
+            {
+              "key": "no_shipping",
+              "value": "1"
+            },
+            {
+              "key": "no_note",
+              "value": "1"
+            },
+            {
+              "key": "lc",
+              "value": "PT"
+            }
+          ]
+        },
+        "description": "Teste do sistema PayPal simples usando método _xclick"
+      }
+    }
+  ]
+}

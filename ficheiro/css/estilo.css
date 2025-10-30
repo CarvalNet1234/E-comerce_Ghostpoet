@@ -1,0 +1,90 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+}
+
+.welcome-message {
+    text-align: center;
+    padding: 20px;
+    background-color: #4CAF50; /* Cor de fundo */
+    color: white; /* Cor do texto */
+    touch-action: manipulation; /* Impede zoom */
+    overflow: hidden; /* Impede overflow */
+    font-size: 1.5rem; /* Tamanho fixo para a fonte */
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #333; /* Cor de fundo do menu */
+    padding: 10px;
+}
+
+.nav-list {
+    display: flex;
+}
+
+.nav-list li {
+    list-style: none;
+}
+
+.nav-list a {
+    color: white;
+    padding: 15px;
+    text-decoration: none;
+}
+
+.menu-toggle {
+    display: none; /* Oculta por padrão */
+    cursor: pointer;
+}
+
+.bar {
+    display: block;
+    width: 25px;
+    height: 3px;
+    margin: 5px auto;
+    background-color: white; /* Cor das barras */
+}
+
+.books {
+    padding: 20px;
+}
+
+.book-item {
+    display: block; /* Exibe os livros em bloco */
+    margin: 10px 0; /* Espaçamento entre os livros */
+    text-align: center; /* Centraliza o texto */
+}
+
+.book-cover {
+    width: 100%; /* Capa ocupa toda a largura */
+    height: auto; /* Mantém a proporção */
+    max-height: 200px; /* Altura máxima para a capa */
+}
+
+@media (max-width: 768px) {
+    .menu-toggle {
+        display: block; /* Mostra no mobile */
+    }
+
+    .nav-list {
+        display: none; /* Oculta a lista de navegação */
+        flex-direction: column;
+    }
+
+    .nav-list.active {
+        display: flex; /* Mostra a lista quando ativa */
+    }
+
+    .book-item {
+        margin: 20px 0; /* Espaçamento entre livros no mobile */
+    }
+}

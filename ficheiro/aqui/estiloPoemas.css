@@ -1,0 +1,58 @@
+.testimonial-sliderr {
+      max-width: 600px;
+      margin: 0 auto;
+   
+      position: relative;
+      height: 10%;
+  }
+
+  #texto{
+    text-align: center;
+    color: white;
+   
+  }
+
+ 
+  .testimonial {
+      display: none;
+  }
+
+  .testimonial.active {
+      display: block;
+  }
+
+  .testimonial p {
+      font-size: 18px;
+   
+  }
+
+  .testimonial cite {
+      font-style: italic;
+      font-size: 16px;
+      color: #787777;
+  }
+
+  .controls {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+     
+  }
+
+  .prev,
+  .next {
+      cursor: pointer;
+      background-color: rgba(0, 0, 0, 0.5);
+      color: #fff;
+      padding: 10px;
+      border: none;
+      outline: none;
+      transition: background-color 0.3s ease;
+  }
+
+  .prev:hover,
+  .next:hover {
+      background-color: rgba(0, 0, 0, 0.8);
+  }
+
+ 

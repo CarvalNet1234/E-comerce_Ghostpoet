@@ -1,0 +1,71 @@
+/* Responsive Styles */
+@media only screen and (max-width: 768px) {
+    .mu-book-overview-single-2 {
+        max-width: calc(50% - 20px);
+    }
+}
+
+@media only screen and (max-width: 480px) {
+    .mu-book-overview-single-2 {
+        max-width: calc(100% - 20px);
+        margin: 0 0 20px;
+    }
+}
+@media only screen and (max-width: 768px) {
+    .mu-book-overview-single-2 {
+        max-width: calc(50% - 20px);
+    }
+}
+
+@media only screen and (max-width: 480px) {
+    .mu-book-overview-single-2 {
+        max-width: calc(100% - 20px);
+        margin: 0 0 20px;
+    }}
+
+    /* Centraliza o container */
+.mu-book-overview-content-2 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px; /* Espaçamento entre os livros */
+}
+
+/* Estiliza os livros com tamanho fixo e responsivo */
+.mu-book-overview-single-2 img {
+  height: 400px;
+  width: 100%;
+  max-width: 300px; /* Mantém a uniformidade do tamanho */
+  object-fit: cover;
+  transition: transform 0.3s ease-in-out;
+}
+
+/* Efeito de hover nos livros */
+.mu-book-overview-single-2 img:hover {
+  transform: scale(1.05);
+}
+
+/* Estiliza o container de livros */
+.mu-book-overview-single-2 {
+  flex: 1 1 calc(25% - 20px); /* Responsividade: 4 livros por linha */
+  max-width: 300px;
+  text-align: center;
+}
+
+@media (max-width: 1024px) {
+  .mu-book-overview-single-2 {
+    flex: 1 1 calc(33.33% - 20px); /* 3 livros por linha em telas menores */
+  }
+}
+
+@media (max-width: 768px) {
+  .mu-book-overview-single-2 {
+    flex: 1 1 calc(50% - 20px); /* 2 livros por linha em tablets */
+  }
+}
+
+@media (max-width: 480px) {
+  .mu-book-overview-single-2 {
+    flex: 1 1 100%; /* 1 livro por linha em celulares */
+  }
+}

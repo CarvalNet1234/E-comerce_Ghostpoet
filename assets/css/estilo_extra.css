@@ -1,0 +1,34 @@
+
+.section-area {
+    padding: 50px 0; /* Adiciona espaço ao redor da seção */
+}
+
+.container {
+    max-width: 1200px; /* Limita a largura máxima do contêiner */
+    margin: auto; /* Centraliza o contêiner */
+}
+
+.testimonial-bx {
+    max-width: 100%; /* Garante que o conteúdo não ultrapasse a largura do contêiner */
+    overflow: hidden; /* Oculta o conteúdo que ultrapassar o limite */
+    text-overflow: ellipsis; /* Adiciona reticências para texto longo */
+    white-space: normal; /* Permite que o texto quebre a linha */
+    padding: 15px; /* Adiciona um pouco de espaço interno */
+}
+
+.testimonial-info h5 {
+    white-space: normal; /* Permite que o título quebre a linha */
+}
+
+.testimonial-content p {
+    margin: 0; /* Remove margem padrão */
+    overflow-wrap: break-word; /* Permite quebra de palavra longa */
+    word-wrap: break-word; /* Para navegadores mais antigos */
+    color: #fff; /* Define a cor do texto como branco */
+}
+
+h2.title-head {
+    color: #fff; /* Define a cor do título */
+    text-align: center; /* Centraliza o título */
+    margin-bottom: 30px; /* Adiciona margem inferior ao título */
+}

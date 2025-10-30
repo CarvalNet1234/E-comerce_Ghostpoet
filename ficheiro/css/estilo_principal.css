@@ -1,0 +1,117 @@
+/* Estilos gerais */
+.mu-book-overview-content-2 {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    padding: 20px;
+}
+
+header#mu-header {
+    position: fixed;
+    width: 100%;
+    top: 0;
+    z-index: 1000;
+    background: #333;
+    color: #fff;
+}
+
+.mu-book-overview-single-2 {
+    flex: 1 1 calc(25% - 20px);
+    max-width: 220px;
+    text-align: center;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: #fff;
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+    padding: 15px;
+    transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+}
+
+.mu-book-overview-single-2 img {
+    width: 100%;
+    height: 300px;
+    object-fit: cover;
+    border-radius: 3px;
+    margin-bottom: 10px;
+}
+
+.mu-book-overview-single-2 small {
+    display: block;
+    margin-top: 5px;
+    color: #666;
+}
+
+.mu-book-overview-single-2 h4 {
+    font-size: 16px;
+    margin: 0;
+    color: #333;
+    font-weight: 600;
+}
+
+.mu-book-overview-single-2:hover {
+    transform: scale(1.03);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
+
+/* Adicionando o efeito de piscar */
+@keyframes piscar {
+    0% { opacity: 1; }
+    50% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+.piscando {
+    animation: piscar 15s infinite;
+}
+
+/* Responsividade */
+@media (max-width: 1024px) {
+    .mu-book-overview-single-2 {
+        flex: 1 1 calc(33.33% - 20px);
+    }
+}
+
+@media (max-width: 768px) {
+    .mu-book-overview-single-2 {
+        flex: 1 1 calc(50% - 20px);
+    }
+}
+
+@media (max-width: 480px) {
+    .mu-book-overview-single-2 {
+        flex: 1 1 calc(100% - 20px);
+    }
+}
+
+.testimonial-sliderr {
+    position: relative;
+    overflow: hidden;
+}
+
+.testimonial {
+    display: none;
+}
+
+.testimonial.active {
+    display: block;
+}
+
+.controls {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.controls button {
+    background: #006691;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    margin: 5px;
+    cursor: pointer;
+}
+
+footer#mu-footer {
+    background: rgb(0, 0, 0);
+    color: white;
+}
