@@ -32,8 +32,11 @@ $textos = [
         'sim' => 'Sim',
         'nao' => 'Não',
         'item_removido' => 'Item removido com sucesso!',
+        'erro_remover' => 'Não foi possível remover o item',
         'carrinho_limpo' => 'Carrinho limpo com sucesso!',
-        'quantidade_atualizada' => 'Quantidade atualizada!'
+        'quantidade_atualizada' => 'Quantidade atualizada!',
+        'itens' => 'itens',
+        'item_singular' => 'item'
     ],
     'en' => [
         'titulo' => 'Cart',
@@ -55,7 +58,10 @@ $textos = [
         'nao' => 'No',
         'item_removido' => 'Item removed successfully!',
         'carrinho_limpo' => 'Cart cleared successfully!',
-        'quantidade_atualizada' => 'Quantity updated!'
+        'quantidade_atualizada' => 'Quantity updated!',
+        'erro_remover' => 'Could not remove the item',
+        'itens' => 'items',
+        'item_singular' => 'item'
     ]
 ];
 
@@ -63,24 +69,38 @@ $t = $textos[$idioma];
 
 // Processar ações do carrinho
 if ($_POST['action'] ?? '' === 'update_quantity') {
-    $carrinho_id = (int)$_POST['carrinho_id'];
-    $quantidade = (int)$_POST['quantidade'];
-    atualizarQuantidadeCarrinho($carrinho_id, $quantidade);
+    $carrinho_id = (int)($_POST['carrinho_id'] ?? 0);
+    $quantidade = (int)($_POST['quantidade'] ?? 1);
+    
+    if ($carrinho_id > 0 && $quantidade > 0 && $quantidade <= 99) {
+        atualizarQuantidadeCarrinho($carrinho_id, $quantidade);
+        $_SESSION['success_message'] = $t['quantidade_atualizada'];
+    }
     header('Location: carrinho.php');
     exit();
 }
 
 if ($_POST['action'] ?? '' === 'remove_item') {
-    $carrinho_id = (int)$_POST['carrinho_id'];
-    removerDoCarrinho($carrinho_id);
-    $_SESSION['success_message'] = $t['item_removido'];
+    $carrinho_id = (int)($_POST['carrinho_id'] ?? 0);
+    
+    error_log("CARRINHO remove_item: carrinho_id=" . $carrinho_id);
+    if ($carrinho_id > 0) {
+        $removed = removerDoCarrinho($carrinho_id);
+        error_log("CARRINHO remove_item: removed=" . ($removed ? 'SIM' : 'NAO'));
+        $_SESSION['success_message'] = $removed ? $t['item_removido'] : $t['erro_remover'];
+    } else {
+        error_log("CARRINHO remove_item: carrinho_id inválido");
+        $_SESSION['success_message'] = $t['erro_remover'];
+    }
     header('Location: carrinho.php');
     exit();
 }
 
 if ($_POST['action'] ?? '' === 'clear_cart') {
-    limparCarrinho($_SESSION['usuario_id']);
-    $_SESSION['success_message'] = $t['carrinho_limpo'];
+    if (isset($_SESSION['usuario_id'])) {
+        limparCarrinho($_SESSION['usuario_id']);
+        $_SESSION['success_message'] = $t['carrinho_limpo'];
+    }
     header('Location: carrinho.php');
     exit();
 }
@@ -127,6 +147,12 @@ function getCapaByLanguage($livro, $idioma, $capas_disponiveis) {
     <link rel="icon" type="image/x-icon" href="logotipo/logotipo.ico">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
+        /* Prevenir scroll horizontal */
+        html, body {
+            overflow-x: hidden;
+            max-width: 100vw;
+        }
+        
         .cart-container {
             background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
             min-height: 100vh;
@@ -134,6 +160,7 @@ function getCapaByLanguage($livro, $idioma, $capas_disponiveis) {
         
         /* Corrigir flickering no Safari */
         * {
+            box-sizing: border-box;
             -webkit-transform: translateZ(0);
             transform: translateZ(0);
             -webkit-backface-visibility: hidden;
@@ -148,6 +175,17 @@ function getCapaByLanguage($livro, $idioma, $capas_disponiveis) {
             backface-visibility: hidden;
             image-rendering: -webkit-optimize-contrast;
             image-rendering: crisp-edges;
+        }
+        
+        /* Ajustar layout mobile */
+        @media (max-width: 768px) {
+            .cart-item .flex {
+                flex-wrap: wrap;
+            }
+            
+            .cart-item .flex > div {
+                margin-bottom: 0.5rem;
+            }
         }
         
         /* Estabilizar elementos com animações */
@@ -272,12 +310,17 @@ function getCapaByLanguage($livro, $idioma, $capas_disponiveis) {
                 </div>
                 
                 <div class="flex items-center space-x-4">
+                    <?php 
+                        $nomeCompleto = $_SESSION['usuario_nome'] ?? '';
+                        $partesNome = preg_split('/\s+/', trim($nomeCompleto));
+                        $primeiroNome = $partesNome[0] ?? $nomeCompleto;
+                    ?>
                     <span class="text-white">
-                        <?php echo ($idioma === 'pt') ? 'Olá' : 'Hello'; ?>, 
-                        <strong class="text-orange-500"><?php echo htmlspecialchars($_SESSION['usuario_nome']); ?></strong>
+                        <i class="fas fa-user mr-2"></i>
+                        <strong class="text-orange-500"><?php echo htmlspecialchars($primeiroNome); ?></strong>
                     </span>
-                    <a href="logout.php" class="text-red-400 hover:text-red-300 transition-colors">
-                        <?php echo ($idioma === 'pt') ? 'Sair' : 'Logout'; ?>
+                    <a href="logout.php" class="text-red-400 hover:text-red-300 transition-colors" title="Logout" aria-label="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
                     </a>
                 </div>
             </div>
@@ -331,13 +374,18 @@ function getCapaByLanguage($livro, $idioma, $capas_disponiveis) {
                                 <!-- Book Info -->
                                 <div class="flex-1 min-w-0">
                                     <h3 class="text-sm font-semibold text-gray-900 mb-1 truncate">
-                                        <?php echo htmlspecialchars($idioma === 'pt' ? $item['titulo_pt'] : $item['titulo_en']); ?>
+                                        <?php 
+                                        $titulo = $idioma === 'pt' 
+                                            ? ($item['titulo_pt'] ?? $item['titulo_en'] ?? 'Título não disponível') 
+                                            : ($item['titulo_en'] ?? $item['titulo_pt'] ?? 'Title not available');
+                                        echo htmlspecialchars($titulo); 
+                                        ?>
                                     </h3>
                                     <p class="text-xs text-gray-600 mb-1">
-                                        ISBN: <?php echo htmlspecialchars($item['isbn']); ?>
+                                        ISBN: <?php echo htmlspecialchars($item['isbn'] ?? 'N/A'); ?>
                                     </p>
                                     <span class="text-sm font-bold orange-icon">
-                                        €<?php echo number_format($item['preco'], 2); ?>
+                                        €<?php echo number_format($item['preco'] ?? 0, 2); ?>
                                     </span>
                                 </div>
                                 
@@ -353,7 +401,7 @@ function getCapaByLanguage($livro, $idioma, $capas_disponiveis) {
                                         </button>
                                         
                                         <span class="text-sm font-semibold text-gray-900 w-6 text-center">
-                                            <?php echo $item['quantidade']; ?>
+                                            <?php echo max(1, (int)($item['quantidade'] ?? 1)); ?>
                                         </span>
                                         
                                         <button type="submit" name="quantidade" value="<?php echo min(99, $item['quantidade'] + 1); ?>" 
@@ -366,7 +414,11 @@ function getCapaByLanguage($livro, $idioma, $capas_disponiveis) {
                                 <!-- Subtotal -->
                                 <div class="text-right min-w-[60px]">
                                     <p class="text-sm font-bold text-gray-900">
-                                        €<?php echo number_format($item['preco'] * $item['quantidade'], 2); ?>
+                                        €<?php 
+                                        $preco = (float)($item['preco'] ?? 0);
+                                        $quantidade = (int)($item['quantidade'] ?? 1);
+                                        echo number_format($preco * $quantidade, 2); 
+                                        ?>
                                     </p>
                                 </div>
                                 
@@ -376,9 +428,10 @@ function getCapaByLanguage($livro, $idioma, $capas_disponiveis) {
                                         <input type="hidden" name="action" value="remove_item">
                                         <input type="hidden" name="carrinho_id" value="<?php echo $item['id']; ?>">
                                         <button type="submit" 
-                                                class="bg-red-500 text-white w-6 h-6 rounded-full hover:bg-red-600 transition-colors flex items-center justify-center"
+                                                class="bg-white text-red-500 border border-red-500 w-8 h-8 rounded-full hover:bg-red-50 transition-colors flex items-center justify-center"
+                                                title="<?php echo $t['remover_item']; ?>"
                                                 onclick="return confirm('<?php echo $t['remover_item']; ?>?')">
-                                            <i class="fas fa-recycle text-xs"></i>
+                                            <i class="fas fa-trash text-red-500 text-xs"></i>
                                         </button>
                                     </form>
                                 </div>
@@ -398,12 +451,12 @@ function getCapaByLanguage($livro, $idioma, $capas_disponiveis) {
                                 <div class="text-sm text-gray-600"><?php echo $t['total']; ?></div>
                             </div>
                             <div class="text-sm text-gray-600">
-                                <?php echo count($carrinho); ?> <?php echo (count($carrinho) === 1) ? 'item' : 'itens'; ?>
+                                <?php echo count($carrinho); ?> <?php echo (count($carrinho) === 1) ? $t['item_singular'] : $t['itens']; ?>
                             </div>
                         </div>
                         
                         <div class="flex flex-col md:flex-row gap-3">
-                            <a href="http://localhost/versaoFinal/book-details.php" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors text-center text-sm">
+                            <a href="index.php" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors text-center text-sm">
                                 <i class="fas fa-arrow-left mr-2"></i>
                                 <?php echo $t['continuar_comprando']; ?>
                             </a>
@@ -418,10 +471,11 @@ function getCapaByLanguage($livro, $idioma, $capas_disponiveis) {
                                 </button>
                             </form>
                             
-            <a href="paypal_checkout_simple.php" class="orange-button text-white px-6 py-2 rounded-lg text-center font-semibold text-sm">
-                <i class="fab fa-paypal mr-2"></i>
-                <?php echo $t['finalizar_compra']; ?>
-            </a>
+                            <a href="paypal_rest_checkout.php" class="orange-button text-white px-6 py-2 rounded-lg text-center font-semibold text-sm">
+                                <i class="fab fa-paypal mr-2"></i>
+                                <?php echo $t['finalizar_compra']; ?>
+                            </a>
+                            
                         </div>
                     </div>
                 </div>

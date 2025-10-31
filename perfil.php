@@ -199,21 +199,24 @@ $estatisticas = $stmt->fetch();
                             <?php echo obterContadorCarrinho($_SESSION['usuario_id']); ?>
                         </span>
                     </a>
-                    <a href="pedidos.php" class="text-text-light hover:text-accent-orange transition-colors">
-                        <?php echo ($idioma === 'pt') ? 'Pedidos' : 'Orders'; ?>
-                    </a>
+                    
                     <a href="perfil.php" class="text-accent-orange font-semibold">
                         <?php echo ($idioma === 'pt') ? 'Perfil' : 'Profile'; ?>
                     </a>
                 </nav>
                 
                 <div class="flex items-center space-x-4">
+                    <?php 
+                        $nomeCompleto = $_SESSION['usuario_nome'] ?? '';
+                        $partesNome = preg_split('/\s+/', trim($nomeCompleto));
+                        $primeiroNome = $partesNome[0] ?? $nomeCompleto;
+                    ?>
                     <span class="text-text-light">
-                        <?php echo ($idioma === 'pt') ? 'Olá' : 'Hello'; ?>, 
-                        <strong><?php echo htmlspecialchars($_SESSION['usuario_nome']); ?></strong>
+                        <i class="fas fa-user mr-2"></i>
+                        <strong><?php echo htmlspecialchars($primeiroNome); ?></strong>
                     </span>
-                    <a href="logout.php" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">
-                        <?php echo ($idioma === 'pt') ? 'Sair' : 'Logout'; ?>
+                    <a href="logout.php" class="text-red-400 hover:text-red-300 transition-colors" title="Logout" aria-label="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
                     </a>
                 </div>
             </div>
@@ -249,95 +252,9 @@ $estatisticas = $stmt->fetch();
                 </div>
             <?php endif; ?>
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <!-- Estatísticas -->
-                <div class="lg:col-span-1">
-                    <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
-                        <h2 class="text-xl font-semibold text-accent-orange mb-4">
-                            <i class="fas fa-chart-bar mr-2"></i>
-                            <?php echo $t['estatisticas']; ?>
-                        </h2>
-                        
-                        <div class="space-y-4">
-                            <div class="flex justify-between items-center">
-                                <span class="text-text-light"><?php echo $t['total_pedidos']; ?>:</span>
-                                <span class="font-semibold text-accent-orange"><?php echo $estatisticas['total_pedidos']; ?></span>
-                            </div>
-                            
-                            <div class="flex justify-between items-center">
-                                <span class="text-text-light"><?php echo $t['total_gasto']; ?>:</span>
-                                <span class="font-semibold text-green-400">€<?php echo number_format($estatisticas['total_gasto'], 2); ?></span>
-                            </div>
-                            
-                            <div class="flex justify-between items-center">
-                                <span class="text-text-light"><?php echo $t['membro_desde']; ?>:</span>
-                                <span class="font-semibold text-text-light"><?php echo date('d/m/Y', strtotime($usuario['data_criacao'])); ?></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Formulários -->
-                <div class="lg:col-span-2 space-y-6">
-                    <!-- Informações Pessoais -->
-                    <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
-                        <h2 class="text-xl font-semibold text-accent-orange mb-4">
-                            <i class="fas fa-user-edit mr-2"></i>
-                            <?php echo $t['informacoes_pessoais']; ?>
-                        </h2>
-                        
-                        <form method="POST" class="space-y-4">
-                            <input type="hidden" name="action" value="update_profile">
-                            
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-text-light mb-2"><?php echo $t['nome']; ?> *</label>
-                                    <input type="text" name="nome" value="<?php echo htmlspecialchars($usuario['nome']); ?>" 
-                                           class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-text-light focus:border-accent-orange focus:outline-none" required>
-                                </div>
-                                
-                                <div>
-                                    <label class="block text-text-light mb-2"><?php echo $t['email']; ?> *</label>
-                                    <input type="email" name="email" value="<?php echo htmlspecialchars($usuario['email']); ?>" 
-                                           class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-text-light focus:border-accent-orange focus:outline-none" required>
-                                </div>
-                                
-                                <div>
-                                    <label class="block text-text-light mb-2"><?php echo $t['telefone']; ?></label>
-                                    <input type="tel" name="telefone" value="<?php echo htmlspecialchars($usuario['telefone'] ?? ''); ?>" 
-                                           class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-text-light focus:border-accent-orange focus:outline-none">
-                                </div>
-                                
-                                <div>
-                                    <label class="block text-text-light mb-2"><?php echo $t['cidade']; ?></label>
-                                    <input type="text" name="cidade" value="<?php echo htmlspecialchars($usuario['cidade'] ?? ''); ?>" 
-                                           class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-text-light focus:border-accent-orange focus:outline-none">
-                                </div>
-                            </div>
-                            
-                            <div>
-                                <label class="block text-text-light mb-2"><?php echo $t['endereco']; ?></label>
-                                <input type="text" name="endereco" value="<?php echo htmlspecialchars($usuario['endereco'] ?? ''); ?>" 
-                                       class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-text-light focus:border-accent-orange focus:outline-none">
-                            </div>
-                            
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="block text-text-light mb-2"><?php echo $t['codigo_postal']; ?></label>
-                                    <input type="text" name="codigo_postal" value="<?php echo htmlspecialchars($usuario['codigo_postal'] ?? ''); ?>" 
-                                           class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-text-light focus:border-accent-orange focus:outline-none">
-                                </div>
-                            </div>
-                            
-                            <button type="submit" class="bg-accent-orange text-white px-6 py-2 rounded-lg hover:bg-light-orange transition-colors">
-                                <i class="fas fa-save mr-2"></i>
-                                <?php echo $t['salvar']; ?>
-                            </button>
-                        </form>
-                    </div>
-
-                    <!-- Alterar Senha -->
-                    <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
+            <div class="max-w-xl mx-auto">
+                <!-- Alterar Senha -->
+                <div class="bg-gray-800 rounded-lg p-6 border border-gray-700">
                         <h2 class="text-xl font-semibold text-accent-orange mb-4">
                             <i class="fas fa-lock mr-2"></i>
                             <?php echo $t['alterar_senha']; ?>
@@ -372,7 +289,7 @@ $estatisticas = $stmt->fetch();
                             </button>
                         </form>
                     </div>
-                </div>
+            </div>
             </div>
 
             <!-- Navigation -->

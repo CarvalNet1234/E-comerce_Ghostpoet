@@ -43,14 +43,32 @@ $success = false;
 $message = '';
 $pedido_id = $_SESSION['pedido_id'] ?? null;
 
-// Verificar se o pagamento foi bem-sucedido
-if (isset($_GET['success']) && $_GET['success'] == 'true') {
+// Log para debug
+error_log("PayPal Return - GET: " . print_r($_GET, true));
+error_log("PayPal Return - POST: " . print_r($_POST, true));
+error_log("PayPal Return - pedido_id: " . $pedido_id);
+
+// Verificar se o pagamento foi bem-sucedido (pode vir via GET ou POST)
+$payment_success = isset($_GET['success']) && $_GET['success'] == 'true';
+$payment_success = $payment_success || (isset($_POST['payment_status']) && $_POST['payment_status'] == 'Completed');
+
+if ($payment_success) {
     try {
-        // Atualizar status do pedido para 'processando'
+        // Capturar dados do PayPal (pode vir via GET ou POST)
+        $txn_id = $_GET['tx'] ?? $_POST['txn_id'] ?? null; // Transaction ID
+        $payer_id = $_GET['PayerID'] ?? $_POST['payer_id'] ?? null; // Payer ID
+        
+        // Atualizar status do pedido para 'pago' com códigos de confirmação
         if ($pedido_id) {
             $pdo = getDB();
-            $stmt = $pdo->prepare("UPDATE pedidos SET status = 'processando' WHERE id = ?");
-            $stmt->execute([$pedido_id]);
+            
+            error_log("Updating order $pedido_id with txn_id: $txn_id, payer_id: $payer_id");
+            
+            // Atualizar status e salvar códigos se não foram salvos pelo webhook
+            $stmt = $pdo->prepare("UPDATE pedidos SET status = 'processando', paypal_transaction_id = COALESCE(?, paypal_transaction_id), paypal_payer_id = COALESCE(?, paypal_payer_id) WHERE id = ?");
+            $stmt->execute([$txn_id, $payer_id, $pedido_id]);
+            
+            error_log("Order updated successfully");
             
             // Limpar carrinho após pagamento bem-sucedido
             limparCarrinho($_SESSION['usuario_id']);
@@ -59,16 +77,18 @@ if (isset($_GET['success']) && $_GET['success'] == 'true') {
             $message = $t['sucesso'];
         } else {
             $message = 'Erro: ID do pedido não encontrado';
+            error_log("ERROR: No pedido_id found in session");
         }
     } catch (Exception $e) {
         $message = 'Erro ao processar pagamento: ' . $e->getMessage();
+        error_log("EXCEPTION: " . $e->getMessage());
     }
 } else {
     $message = $t['pagamento_cancelado'];
 }
 
-// Limpar sessão do pedido
-unset($_SESSION['pedido_id']);
+// NÃO limpar sessão do pedido ainda para debug
+// unset($_SESSION['pedido_id']);
 ?>
 
 <!DOCTYPE html>
@@ -199,11 +219,7 @@ unset($_SESSION['pedido_id']);
         
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
             <?php if ($success): ?>
-                <a href="pedidos.php" class="orange-button">
-                    <i class="fas fa-list mr-2"></i>
-                    <?php echo $t['ver_pedidos']; ?>
-                </a>
-                <a href="book-details.php" class="gray-button">
+                <a href="index.php" class="gray-button">
                     <i class="fas fa-book mr-2"></i>
                     <?php echo $t['continuar_comprando']; ?>
                 </a>
@@ -212,12 +228,14 @@ unset($_SESSION['pedido_id']);
                     <i class="fas fa-shopping-cart mr-2"></i>
                     <?php echo $t['voltar_carrinho']; ?>
                 </a>
-                <a href="book-details.php" class="gray-button">
+                <a href="index.php" class="gray-button">
                     <i class="fas fa-book mr-2"></i>
                     <?php echo $t['continuar_comprando']; ?>
                 </a>
             <?php endif; ?>
         </div>
+        
+        
     </div>
 </body>
 </html>

@@ -1,15 +1,17 @@
 <?php
 // Configuração do PayPal
-// Modo sandbox para testes (mude para 'live' em produção)
-define('PAYPAL_MODE', 'sandbox');
+// Modo de operação: 'live' para produção
+define('PAYPAL_MODE', 'live');
 
-// Credenciais do PayPal (atualizadas)
-define('PAYPAL_CLIENT_ID', 'ASGNCxjoJpRK2XAop8dlcgzftUYM3D5FXQkj-PCR_VQuv9N-3ALdmadenIQkZJ1ibSjTBHaGYhHp_jF7');
-define('PAYPAL_CLIENT_SECRET', 'EIvILjfPthizbnoicrvduLqEX92-huP_szM6QYFL5piQGx9QDwsG0_P4gh0YXRUQOSOjmns-X4ws9V9W');
+// Credenciais do PayPal (LIVE)
+define('PAYPAL_CLIENT_ID', 'AQYLkZVNGcsHYXvud793sdt6MD18obdvjBIza6kGu7SQ3WMpqiJoILN38SSbiBgPN1JNmu3_Ubuu-UAu');
+define('PAYPAL_CLIENT_SECRET', 'EIu8_90cMvhdk5lmLzB5vV_CLnmNVMiyLxrSuRJ94jqvLIOWFU4IBLPgKMHeaFT_Md_WnQAhcJeFP0NH');
+// Email do recebedor
+define('PAYPAL_PAYEE_EMAIL', 'ghostpoet354@gmail.com');
 
-// URLs de retorno
-define('PAYPAL_RETURN_URL', 'http://localhost/versaoFinal/paypal_success.php');
-define('PAYPAL_CANCEL_URL', 'http://localhost/versaoFinal/carrinho.php');
+// URLs de retorno (produção)
+define('PAYPAL_RETURN_URL', 'https://ghostpoet.pt/versaoFinal/paypal_rest_return.php?success=true');
+define('PAYPAL_CANCEL_URL', 'https://ghostpoet.pt/versaoFinal/carrinho.php');
 
 // Configuração do banco de dados
 require_once 'config/database.php';
@@ -21,7 +23,8 @@ function getPayPalConfig() {
         'client_id' => PAYPAL_CLIENT_ID,
         'client_secret' => PAYPAL_CLIENT_SECRET,
         'return_url' => PAYPAL_RETURN_URL,
-        'cancel_url' => PAYPAL_CANCEL_URL
+        'cancel_url' => PAYPAL_CANCEL_URL,
+        'payee_email' => PAYPAL_PAYEE_EMAIL
     ];
 }
 
@@ -34,7 +37,7 @@ function createPayPalPayment($amount, $currency = 'EUR', $description = 'Compra 
     
     $params = [
         'cmd' => '_xclick',
-        'business' => 'your-email@example.com', // Email da conta PayPal
+        'business' => PAYPAL_PAYEE_EMAIL, // Email da conta PayPal
         'item_name' => $description,
         'amount' => $amount,
         'currency_code' => $currency,
@@ -51,6 +54,12 @@ function saveOrder($usuario_id, $total, $status = 'pendente') {
     try {
         $pdo = getDB();
         
+        // Validar usuario_id (deve ser inteiro válido)
+        if (!is_numeric($usuario_id) || strpos((string)$usuario_id, 'temp_') === 0 || $usuario_id <= 0) {
+            throw new Exception('ID de usuário inválido');
+        }
+        $usuario_id = (int)$usuario_id;
+        
         // Validar status
         $statuses = ['pendente', 'processando', 'enviado', 'entregue', 'cancelado'];
         if (!in_array($status, $statuses)) {
@@ -63,11 +72,12 @@ function saveOrder($usuario_id, $total, $status = 'pendente') {
         
         $pedido_id = $pdo->lastInsertId();
         
-        // Inserir itens do pedido
+        // Inserir itens do pedido com preço fixo (€5 por livro)
         $carrinho = obterCarrinho($usuario_id);
         foreach ($carrinho as $item) {
+            $precoFixo = 5.00;
             $stmt = $pdo->prepare("INSERT INTO pedido_itens (pedido_id, livro_id, quantidade, preco) VALUES (?, ?, ?, ?)");
-            $stmt->execute([$pedido_id, $item['livro_id'], $item['quantidade'], $item['preco']]);
+            $stmt->execute([$pedido_id, $item['livro_id'], $item['quantidade'], $precoFixo]);
         }
         
         return $pedido_id;

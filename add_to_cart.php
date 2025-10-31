@@ -16,11 +16,12 @@ try {
     // Obter conexão com a base de dados
     $pdo = getDB();
     
-    // Se não há usuário logado, criar sessão temporária
+    // Verificar se usuário está logado
     if (!isset($_SESSION['usuario_id'])) {
-        $_SESSION['usuario_id'] = 'temp_' . uniqid();
-        $_SESSION['usuario_nome'] = 'Visitante';
-        $_SESSION['tipo'] = 'temp';
+        $response['message'] = 'É necessário fazer login para adicionar itens ao carrinho';
+        $response['requires_login'] = true;
+        echo json_encode($response);
+        exit();
     }
 
     // Aceitar tanto GET quanto POST

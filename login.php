@@ -9,26 +9,53 @@ $idioma = $_SESSION['idioma'] ?? 'pt';
 $pdo = getDB();
 
 // Processar login
-if ($_POST['action'] ?? '' === 'login') {
-    $email = $_POST['email'] ?? '';
-    $senha = $_POST['senha'] ?? '';
-    
-    try {
-        $stmt = $pdo->prepare("SELECT id, nome, email, senha_hash FROM usuarios WHERE email = ?");
-        $stmt->execute([$email]);
-        $usuario = $stmt->fetch();
+if (($_POST['action'] ?? '') === 'login') {
+    // Anti brute-force básico
+    $_SESSION['login_attempts'] = ($_SESSION['login_attempts'] ?? 0);
+    $_SESSION['last_login_attempt'] = ($_SESSION['last_login_attempt'] ?? 0);
+    $now = time();
+    if ($_SESSION['login_attempts'] >= 5 && ($now - $_SESSION['last_login_attempt']) < 300) {
+        $erro = ($idioma === 'pt') ? 'Muitas tentativas. Tente novamente em alguns minutos.' : 'Too many attempts. Try again later.';
+    } else {
+        $email = trim($_POST['email'] ?? '');
+        $senha = $_POST['senha'] ?? '';
         
-        if ($usuario && password_verify($senha, $usuario['senha_hash'])) {
-            $_SESSION['usuario_id'] = $usuario['id'];
-            $_SESSION['usuario_nome'] = $usuario['nome'];
-            $_SESSION['usuario_email'] = $usuario['email'];
-            header('Location: book-details.php');
-            exit();
+        // Validação de formato de email
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || $senha === '') {
+            $erro = ($idioma === 'pt') ? 'Credenciais inválidas' : 'Invalid credentials';
         } else {
-            $erro = ($idioma === 'pt') ? 'Email ou senha incorretos' : 'Incorrect email or password';
+            try {
+                $stmt = $pdo->prepare("SELECT id, nome, email, senha_hash FROM usuarios WHERE email = ?");
+                $stmt->execute([$email]);
+                $usuario = $stmt->fetch();
+                
+                $ok = $usuario && password_verify($senha, $usuario['senha_hash']);
+                if ($ok) {
+                    session_regenerate_id(true);
+                    $_SESSION['usuario_id'] = (int)$usuario['id'];
+                    $_SESSION['usuario_nome'] = $usuario['nome'];
+                    $_SESSION['usuario_email'] = $usuario['email'];
+                    $_SESSION['login_attempts'] = 0;
+                    
+                    // Redirecionar para página anterior ou padrão, prevenindo open redirect
+                    $return_url = $_GET['return'] ?? 'index.php';
+                    if (preg_match('~^https?://~i', $return_url)) { // bloquear URLs absolutas externas
+                        $return_url = 'index.php';
+                    }
+                    if (strpos($return_url, 'paypal_checkout') !== false) {
+                        $return_url = 'paypal_checkout_simple.php';
+                    }
+                    header('Location: ' . $return_url);
+                    exit();
+                } else {
+                    $_SESSION['login_attempts']++;
+                    $_SESSION['last_login_attempt'] = $now;
+                    $erro = ($idioma === 'pt') ? 'Email ou senha incorretos' : 'Incorrect email or password';
+                }
+            } catch (PDOException $e) {
+                $erro = ($idioma === 'pt') ? 'Erro no sistema' : 'System error';
+            }
         }
-    } catch (PDOException $e) {
-        $erro = ($idioma === 'pt') ? 'Erro no sistema' : 'System error';
     }
 }
 

@@ -21,14 +21,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Verificar se o pagamento foi aprovado
         if (isset($post_data['payment_status']) && $post_data['payment_status'] === 'Completed') {
             $custom = $post_data['custom'] ?? null; // ID do pedido
+            $txn_id = $post_data['txn_id'] ?? null; // Transaction ID do PayPal
+            $payer_id = $post_data['payer_id'] ?? null; // Payer ID do PayPal
             
             if ($custom) {
-                // Atualizar status do pedido
+                // Atualizar status do pedido e salvar códigos de confirmação
                 $pdo = getDB();
-                $stmt = $pdo->prepare("UPDATE pedidos SET status = 'processando' WHERE id = ?");
-                $stmt->execute([$custom]);
+                $stmt = $pdo->prepare("UPDATE pedidos SET status = 'processando', paypal_transaction_id = ?, paypal_payer_id = ? WHERE id = ?");
+                $stmt->execute([$txn_id, $payer_id, $custom]);
                 
-                error_log("Order $custom updated to processing");
+                error_log("Order $custom updated to PAID with transaction ID: $txn_id");
                 
                 // Responder ao PayPal
                 http_response_code(200);

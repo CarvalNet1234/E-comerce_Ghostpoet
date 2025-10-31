@@ -5,10 +5,17 @@ session_start();
 require_once 'user_functions.php';
 
 // Configuração de idioma
-$idioma = isset($_GET['lang']) ? $_GET['lang'] : 'pt';
-if (!in_array($idioma, ['pt', 'en'])) {
-    $idioma = 'pt';
+// Verificar se idioma está sendo alterado via GET
+if (isset($_GET['lang'])) {
+    $idioma = $_GET['lang'];
+    if (in_array($idioma, ['pt', 'en'])) {
+        // Salvar na sessão para todas as páginas
+        $_SESSION['idioma'] = $idioma;
+    }
 }
+
+// Buscar idioma da sessão ou usar padrão
+$idioma = $_SESSION['idioma'] ?? 'pt';
 
 // Carregar configuração do banco de dados
 require_once 'config/database.php';
@@ -140,8 +147,15 @@ $textos = [
     <!-- Tailwind CSS já configurado via arquivo compilado -->
     
     <style>
+        /* Prevenir scroll horizontal */
+        html, body {
+            overflow-x: hidden;
+            max-width: 100vw;
+        }
+        
         /* Corrigir flickering no Safari */
         * {
+            box-sizing: border-box;
             -webkit-transform: translateZ(0);
             transform: translateZ(0);
             -webkit-backface-visibility: hidden;
@@ -800,16 +814,21 @@ $textos = [
     <!-- Header -->
     <header class="bg-black shadow-lg border-b border-accent-orange/20 sticky top-0 z-50">
         <div class="container mx-auto px-4">
-            <div class="flex justify-between items-center py-4">
+            <div class="flex justify-between items-center py-3 md:py-4">
                 <!-- Logo -->
-                <div class="flex items-center space-x-3">
-                    <div class="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg overflow-hidden">
+                <div class="flex items-center space-x-2 md:space-x-3">
+                    <div class="w-10 h-10 md:w-12 md:h-12 rounded-xl flex items-center justify-center shadow-lg overflow-hidden">
                         <img src="logotipo/logotipo.ico" alt="Ghost Poet Logo" class="w-full h-full object-contain">
                     </div>
-                    <h1 class="text-2xl font-inter font-bold text-text-light hidden md:block">Ghost Poet</h1>
+                    <h1 class="text-lg md:text-2xl font-inter font-bold text-text-light hidden sm:block">Ghost Poet</h1>
                 </div>
                 
-                <!-- Navigation Links -->
+                <!-- Mobile Menu Button -->
+                <button id="mobileMenuBtn" class="md:hidden text-text-light hover:text-accent-orange transition-colors p-2">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+                
+                <!-- Navigation Links - Desktop -->
                 <nav class="hidden md:flex items-center space-x-8">
                     <a href="#home" class="text-text-light hover:text-accent-orange transition-colors duration-300 font-medium">
                         <?php echo $textos[$idioma]['home']; ?>
@@ -817,14 +836,11 @@ $textos = [
                     <a href="#books" class="text-text-light hover:text-accent-orange transition-colors duration-300 font-medium">
                         <?php echo ($idioma === 'pt') ? 'Livros' : 'Books'; ?>
                     </a>
-                    <a href="#categories" class="text-text-light hover:text-accent-orange transition-colors duration-300 font-medium">
-                        <?php echo $textos[$idioma]['categories']; ?>
-                    </a>
                 </nav>
                 
-                    <!-- Language & Login -->
-                    <div class="flex items-center space-x-3">
-                        <!-- Language Selector -->
+                <!-- Language & Login - Desktop -->
+                <div class="hidden md:flex items-center space-x-3">
+                    <!-- Language Selector -->
                     <div class="flex items-center space-x-2">
                         <a href="?lang=pt" class="px-3 py-2 rounded-lg text-sm font-medium transition-all duration-300 <?php echo ($idioma === 'pt') ? 'bg-accent-orange text-white shadow-md' : 'bg-secondary-dark text-text-gray hover:bg-accent-orange hover:text-white'; ?>">
                             PT
@@ -832,23 +848,73 @@ $textos = [
                         <a href="?lang=en" class="px-3 py-2 rounded-lg text-sm font-medium transition-all duration-300 <?php echo ($idioma === 'en') ? 'bg-accent-orange text-white shadow-md' : 'bg-secondary-dark text-text-gray hover:bg-accent-orange hover:text-white'; ?>">
                             EN
                         </a>
-                            </div>
+                    </div>
                     
                     <?php if (isset($_SESSION['usuario_id'])): ?>
-                        <!-- User Welcome -->
-                        <span class="text-text-light">
-                            <?php echo ($idioma === 'pt') ? 'Olá' : 'Hello'; ?>, 
-                            <strong class="text-accent-orange"><?php echo htmlspecialchars($_SESSION['usuario_nome']); ?></strong>
+                        <?php 
+                            $nomeCompleto = $_SESSION['usuario_nome'] ?? '';
+                            $partesNome = preg_split('/\s+/', trim($nomeCompleto));
+                            $primeiroNome = $partesNome[0] ?? $nomeCompleto;
+                        ?>
+                        <span class="text-text-light hidden lg:block">
+                            <i class="fas fa-user mr-2"></i>
+                            <strong class="text-accent-orange"><?php echo htmlspecialchars($primeiroNome); ?></strong>
                         </span>
+                        <a href="logout.php" class="text-text-light hover:text-red-400 transition-colors" title="Logout" aria-label="Logout">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </a>
                     <?php else: ?>
                         <!-- Login Button -->
                         <a href="login.php" class="bg-secondary-dark text-text-light px-4 py-2 rounded-lg font-medium border border-accent-orange/30 hover:bg-accent-orange hover:text-white transition-all duration-300">
                             <?php echo $textos[$idioma]['login']; ?>
                         </a>
                     <?php endif; ?>
+                </div>
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div id="mobileMenu" class="hidden md:hidden pb-4 border-t border-accent-orange/20 mt-2">
+                <nav class="flex flex-col space-y-3 mt-3">
+                    <a href="#home" class="text-text-light hover:text-accent-orange transition-colors duration-300 font-medium py-2">
+                        <?php echo $textos[$idioma]['home']; ?>
+                    </a>
+                    <a href="#books" class="text-text-light hover:text-accent-orange transition-colors duration-300 font-medium py-2">
+                        <?php echo ($idioma === 'pt') ? 'Livros' : 'Books'; ?>
+                    </a>
+                    
+                    <!-- Language Selector Mobile -->
+                    <div class="flex items-center space-x-2 pt-2">
+                        <a href="?lang=pt" class="px-3 py-2 rounded-lg text-sm font-medium transition-all duration-300 <?php echo ($idioma === 'pt') ? 'bg-accent-orange text-white shadow-md' : 'bg-secondary-dark text-text-gray hover:bg-accent-orange hover:text-white'; ?>">
+                            PT
+                        </a>
+                        <a href="?lang=en" class="px-3 py-2 rounded-lg text-sm font-medium transition-all duration-300 <?php echo ($idioma === 'en') ? 'bg-accent-orange text-white shadow-md' : 'bg-secondary-dark text-text-gray hover:bg-accent-orange hover:text-white'; ?>">
+                            EN
+                        </a>
+                    </div>
+                    
+                    <?php if (isset($_SESSION['usuario_id'])): ?>
+                        <?php 
+                            $nomeCompleto = $_SESSION['usuario_nome'] ?? '';
+                            $partesNome = preg_split('/\s+/', trim($nomeCompleto));
+                            $primeiroNome = $partesNome[0] ?? $nomeCompleto;
+                        ?>
+                        <div class="flex items-center justify-between py-2">
+                            <span class="text-text-light">
+                                <i class="fas fa-user mr-2"></i>
+                                <strong class="text-accent-orange"><?php echo htmlspecialchars($primeiroNome); ?></strong>
+                            </span>
+                            <a href="logout.php" class="text-text-light hover:text-red-400 transition-colors ml-3" title="Logout" aria-label="Logout">
+                                <i class="fas fa-sign-out-alt"></i>
+                            </a>
+                        </div>
+                    <?php else: ?>
+                        <a href="login.php" class="bg-secondary-dark text-text-light px-4 py-2 rounded-lg font-medium border border-accent-orange/30 hover:bg-accent-orange hover:text-white transition-all duration-300 text-center">
+                            <?php echo $textos[$idioma]['login']; ?>
+                        </a>
+                    <?php endif; ?>
+                </nav>
             </div>
         </div>
-            </div>
     </header>
 
     <!-- Breadcrumb -->
@@ -867,223 +933,105 @@ $textos = [
 </div>
 
     <!-- Hero Banner -->
-    <section id="home" class="py-24 relative overflow-hidden hero-background" style="background-image: url('images/fundo23.jpeg');">
+    <section id="home" class="py-12 md:py-24 relative overflow-hidden hero-background" style="background-image: url('images/fundo23.jpeg');">
         <!-- Animated Background Elements -->
         <div class="absolute inset-0 bg-gradient-to-br from-black/80 via-black/60 to-black/85"></div>
         <div class="absolute inset-0 bg-black/30"></div>
         <div class="absolute top-0 left-0 w-full h-full">
-            <div class="absolute top-10 left-10 w-20 h-20 bg-white/10 rounded-full animate-pulse"></div>
-            <div class="absolute top-32 right-20 w-16 h-16 bg-white/5 rounded-full animate-pulse" style="animation-delay: 1s;"></div>
-            <div class="absolute bottom-20 left-1/4 w-12 h-12 bg-white/8 rounded-full animate-pulse" style="animation-delay: 2s;"></div>
-            <div class="absolute bottom-32 right-1/3 w-14 h-14 bg-white/6 rounded-full animate-pulse" style="animation-delay: 0.5s;"></div>
+            <div class="absolute top-10 left-10 w-20 h-20 bg-white/10 rounded-full animate-pulse hidden md:block"></div>
+            <div class="absolute top-32 right-20 w-16 h-16 bg-white/5 rounded-full animate-pulse hidden md:block" style="animation-delay: 1s;"></div>
+            <div class="absolute bottom-20 left-1/4 w-12 h-12 bg-white/8 rounded-full animate-pulse hidden md:block" style="animation-delay: 2s;"></div>
+            <div class="absolute bottom-32 right-1/3 w-14 h-14 bg-white/6 rounded-full animate-pulse hidden md:block" style="animation-delay: 0.5s;"></div>
 </div>
 
-        <div class="container mx-auto px-4 text-center relative z-10">
+        <div class="container mx-auto px-4 text-center relative z-10 min-h-[70vh] flex flex-col items-center justify-center">
             <!-- Main Title with Enhanced Effects -->
-            <div class="mb-8 fade-in-up">
-                <h1 class="text-6xl md:text-8xl font-playfair font-bold text-white mb-4 relative hero-title hidden md:block">
+            <div class="mb-6 md:mb-8 fade-in-up">
+                <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-8xl font-playfair font-bold text-white mb-4 relative hero-title">
                     <span class="inline-block transform hover:scale-105 transition-all duration-500 cursor-default floating-element text-white">
                         <?php echo ($idioma === 'pt') ? 'Universo Ghost Poet' : 'Ghost Poet Universe'; ?>
                     </span>
                 </h1>
                 <!-- Decorative Line -->
-                <div class="w-24 h-1 bg-white/60 mx-auto rounded-full mb-6"></div>
+                <div class="w-16 md:w-24 h-1 bg-white/60 mx-auto rounded-full mb-4 md:mb-6"></div>
             </div>
             
             <!-- Subtitle with Better Typography -->
-            <p class="text-xl md:text-2xl text-white/95 max-w-4xl mx-auto mb-12 fade-in-up font-light leading-relaxed hero-subtitle" style="transition-delay: 0.3s;">
+            <p class="text-base md:text-xl lg:text-2xl text-white/95 max-w-4xl mx-auto mb-8 md:mb-12 fade-in-up font-light leading-relaxed hero-subtitle px-2" style="transition-delay: 0.3s;">
                 <?php echo ($idioma === 'pt') ? 'Descubra um mundo de emoções e inspirações através da minha colecção de poemas. Navegue e explore as obras que dão voz aos sentimentos mais profundos.' : 'Discover a world of emotions and inspirations through my collection of poems. Navigate and explore the works that give voice to the deepest feelings.'; ?>
             </p>
             
             <!-- Enhanced Call to Action -->
-            <div class="max-w-3xl mx-auto mb-16 fade-in-up" style="transition-delay: 0.4s;">
+            <div class="max-w-3xl mx-auto mb-12 md:mb-16 fade-in-up" style="transition-delay: 0.4s;">
                 <div class="text-center">
-                    <button class="bg-accent-orange text-white px-12 py-5 rounded-2xl font-semibold text-lg hover:bg-light-orange transition-all duration-300 shadow-2xl hover:shadow-3xl transform hover:scale-105">
-                        <i class="fas fa-book-open mr-3"></i>
+                    <a href="#books" class="inline-block bg-accent-orange text-white px-8 py-4 md:px-12 md:py-5 rounded-2xl font-semibold text-base md:text-lg hover:bg-light-orange transition-all duration-300 shadow-2xl hover:shadow-3xl transform hover:scale-105">
+                        <i class="fas fa-book-open mr-2 md:mr-3"></i>
                         <?php echo ($idioma === 'pt') ? 'Explorar Biblioteca' : 'Explore Library'; ?>
-                    </button>
+                    </a>
                 </div>
             </div>
             
-            <!-- Enhanced Quick Stats -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-5xl mx-auto fade-in-up" style="transition-delay: 0.5s;">
-                <div class="text-center group">
-                    <div class="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-white/20 transition-all duration-300">
-                        <i class="fas fa-book text-white text-xl"></i>
-    </div>
-                    <div class="text-4xl font-bold text-white mb-2 number-counter">
-                        <span class="counter-text" data-target="<?php echo count($livros); ?>">0</span>+
-                    </div>
-                    <div class="text-white/90 font-medium"><?php echo ($idioma === 'pt') ? 'Livros' : 'Books'; ?></div>
-</div>
-                <div class="text-center group">
-                    <div class="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-white/20 transition-all duration-300">
-                        <i class="fas fa-globe text-white text-xl"></i>
-                    </div>
-                    <div class="text-4xl font-bold text-white mb-2 number-counter">
-                        <span class="counter-text" data-target="2">0</span>
-                    </div>
-                    <div class="text-white/90 font-medium"><?php echo ($idioma === 'pt') ? 'Idiomas' : 'Languages'; ?></div>
-            </div>
-                <div class="text-center group">
-                    <div class="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-white/20 transition-all duration-300">
-                        <i class="fas fa-clock text-white text-xl"></i>
-        </div>
-                    <div class="text-4xl font-bold text-white mb-2 number-counter">
-                        <span class="counter-text" data-target="24">0</span>/7
-                    </div>
-                    <div class="text-white/90 font-medium"><?php echo ($idioma === 'pt') ? 'Acesso' : 'Access'; ?></div>
-    </div>
-                <div class="text-center group">
-                    <div class="w-16 h-16 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-white/20 transition-all duration-300">
-                        <i class="fas fa-gift text-white text-xl"></i>
-</div>
-                    <div class="text-4xl font-bold text-white mb-2 number-counter">
-                        <span class="counter-text" data-target="100">0</span>%
-                    </div>
-                    <div class="text-white/90 font-medium"><?php echo ($idioma === 'pt') ? 'Gratuito' : 'Free'; ?></div>
-                </div>
-            </div>
+            <!-- Enhanced Quick Stats removed -->
     </section>
 
-    <!-- Featured Categories -->
-    <section id="categories" class="py-16 bg-primary-dark/30">
-        <div class="container mx-auto px-4">
-            <div class="text-center mb-12">
-                <h2 class="text-3xl md:text-4xl font-playfair font-bold text-text-light mb-4">
-                    <?php echo ($idioma === 'pt') ? 'Categorias em Destaque' : 'Featured Categories'; ?>
-                </h2>
-                <p class="text-text-gray max-w-2xl mx-auto">
-                    <?php echo ($idioma === 'pt') ? 'Explore nossa seleção cuidadosa de categorias literárias' : 'Explore our carefully selected literary categories'; ?>
-                </p>
-        </div>
-
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-                <!-- Category 1 -->
-                <div class="glass rounded-xl shadow-xl p-6 text-center hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-3 cursor-pointer fade-in-up scale-in">
-                    <div class="category-icon">
-                        <i class="fas fa-feather-alt"></i>
-    </div>
-                    <h3 class="text-text-light font-bold mb-2"><?php echo ($idioma === 'pt') ? 'Poesia' : 'Poetry'; ?></h3>
-                    <p class="text-text-gray text-sm"><?php echo ($idioma === 'pt') ? '15+ obras' : '15+ works'; ?></p>
-</div>
-
-                <!-- Category 2 -->
-                <div class="glass rounded-xl shadow-xl p-6 text-center hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-3 cursor-pointer fade-in-up scale-in" style="transition-delay: 0.1s;">
-                    <div class="category-icon">
-                        <i class="fas fa-book"></i>
-                    </div>
-                    <h3 class="text-text-light font-bold mb-2"><?php echo ($idioma === 'pt') ? 'Literatura' : 'Literature'; ?></h3>
-                    <p class="text-text-gray text-sm"><?php echo ($idioma === 'pt') ? '25+ obras' : '25+ works'; ?></p>
-                </div>
-                
-                <!-- Category 3 -->
-                <div class="glass rounded-xl shadow-xl p-6 text-center hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-3 cursor-pointer fade-in-up scale-in" style="transition-delay: 0.2s;">
-                    <div class="category-icon">
-                        <i class="fas fa-pen-fancy"></i>
-                    </div>
-                    <h3 class="text-text-light font-bold mb-2"><?php echo ($idioma === 'pt') ? 'Ficção' : 'Fiction'; ?></h3>
-                    <p class="text-text-gray text-sm"><?php echo ($idioma === 'pt') ? '12+ obras' : '12+ works'; ?></p>
-                </div>
-                
-                <!-- Category 4 -->
-                <div class="glass rounded-xl shadow-xl p-6 text-center hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-3 cursor-pointer fade-in-up scale-in" style="transition-delay: 0.3s;">
-                    <div class="category-icon">
-                        <i class="fas fa-heart"></i>
-            </div>
-                    <h3 class="text-text-light font-bold mb-2"><?php echo ($idioma === 'pt') ? 'Romance' : 'Romance'; ?></h3>
-                    <p class="text-text-gray text-sm"><?php echo ($idioma === 'pt') ? '8+ obras' : '8+ works'; ?></p>
-        </div>
-    </div>
-</div>
-    </section>
+    <!-- Featured Categories removed -->
 
     <!-- Featured Books Section -->
-    <section id="books" class="py-16 bg-white border-t-2 border-orange-500">
-        <div class="container mx-auto px-4">
-            <div class="flex flex-col lg:flex-row lg:justify-between lg:items-center mb-12 gap-6">
-                <div>
-                    <h2 class="text-3xl md:text-4xl font-playfair font-bold text-black mb-4">
-                        <?php echo ($idioma === 'pt') ? 'Livros em Destaque' : 'Featured Books'; ?>
-                    </h2>
-                    <p class="text-gray-600">
-                        <?php echo ($idioma === 'pt') ? 'Nossa seleção especial de obras literárias' : 'Our special selection of literary works'; ?>
-                    </p>
-                </div>
-                
+    <section id="books" class="py-8 md:py-16 bg-white border-t-2 border-orange-500">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="flex justify-end mb-8 md:mb-12">
                 <!-- Campo de Pesquisa -->
-                <div class="flex flex-col sm:flex-row gap-4 items-center">
-                    <div class="relative">
+                <div class="flex flex-col w-full lg:w-auto items-end">
+                    <p class="text-sm md:text-lg font-semibold text-orange-600 mb-2">
+                        <?php echo ($idioma === 'pt') ? 'Pesquisar livros' : 'Search books'; ?>
+                    </p>
+                    <div class="relative w-48 sm:w-48">
                         <input type="text" id="bookSearch" placeholder="<?php echo ($idioma === 'pt') ? 'Buscar livros...' : 'Search books...'; ?>" 
-                               class="w-full sm:w-80 px-4 py-3 pl-12 bg-white border border-gray-300 rounded-lg text-gray-800 placeholder-gray-500 focus:border-accent-orange focus:ring-2 focus:ring-accent-orange/20 focus:outline-none transition-all duration-300 shadow-sm">
-                        <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
-                    </div>
-                    
-                    <div class="hidden md:flex space-x-3">
-                        <button class="bg-accent-orange text-white px-4 py-2 rounded-lg font-medium hover:bg-light-orange transition-all duration-300">
-                            <?php echo ($idioma === 'pt') ? 'Todos' : 'All'; ?>
-                        </button>
-                        <button class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg font-medium border border-orange-300 hover:bg-orange-500 hover:text-white transition-all duration-300">
-                            <?php echo ($idioma === 'pt') ? 'Poesia' : 'Poetry'; ?>
-                        </button>
-                        <button class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg font-medium border border-orange-300 hover:bg-orange-500 hover:text-white transition-all duration-300">
-                            <?php echo ($idioma === 'pt') ? 'Literatura' : 'Literature'; ?>
-                        </button>
+                               class="w-full px-3 py-2 pl-9 bg-white border border-orange-500 rounded-md text-sm text-gray-900 placeholder-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200 border-orange-500 transition-all duration-200 shadow-sm">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-orange-500 text-sm"></i>
                     </div>
                 </div>
-            </div>
         </div>
 
             <?php if (!empty($livros)): ?>
-                <!-- Contador de Resultados -->
-                <div class="mb-6">
-                    <div class="flex items-center justify-between">
-                        <div class="text-gray-600">
-                            <span id="resultCount" class="font-medium"><?php echo count($livros); ?></span> 
-                            <?php echo ($idioma === 'pt') ? 'livros encontrados' : 'books found'; ?>
-                        </div>
-                        <div class="text-sm text-gray-500 hidden md:block">
-                            <?php echo ($idioma === 'pt') ? 'Mostrando todos os livros' : 'Showing all books'; ?>
-                        </div>
-                    </div>
-                </div>
+                <!-- Contador de Resultados removed -->
                 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="booksGrid">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6" id="booksGrid">
                 <?php foreach ($livros as $index => $livro): ?>
-                        <div class="bg-gray-50 border border-gray-200 rounded-xl p-6 transition-all duration-500 transform hover:-translate-y-3 h-full flex flex-col shadow-lg hover:shadow-xl book-card" style="transition-delay: <?php echo $index * 0.1; ?>s;">
+                        <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 md:p-6 transition-all duration-500 transform hover:-translate-y-3 h-full flex flex-col shadow-lg hover:shadow-xl book-card" style="transition-delay: <?php echo $index * 0.1; ?>s;">
                             <div class="text-center mb-4 flex-grow">
                                 <form method="POST" action="book-details.php" class="block">
                                     <input type="hidden" name="id" value="<?php echo $livro['id']; ?>">
                                     <input type="hidden" name="lang" value="<?php echo $idioma; ?>">
                                     <button type="submit" class="w-full">
-                                        <img src="<?php echo getCapaByLanguage($livro, $idioma, $capas_disponiveis); ?>" alt="Capa do Livro" class="book-image mb-4 w-full cursor-pointer hover:opacity-80 transition-opacity duration-300">
+                                        <img src="<?php echo getCapaByLanguage($livro, $idioma, $capas_disponiveis); ?>" alt="Capa do Livro" class="book-image mb-3 md:mb-4 w-full cursor-pointer hover:opacity-80 transition-opacity duration-300">
                                     </button>
                                 </form>
-                                <h3 class="text-sm font-inter font-bold text-gray-800 mb-2">
+                                <h3 class="text-xs md:text-sm font-inter font-bold text-gray-800 mb-2 line-clamp-2">
                                     <?php echo ($idioma === 'pt') ? htmlspecialchars($livro['titulo_pt']) : htmlspecialchars($livro['titulo_en']); ?>
                                 </h3>
-                                <div class="flex items-center justify-center space-x-1 mb-3">
-                                    <div class="flex text-accent-orange text-sm">
+                                <div class="flex items-center justify-center space-x-1 mb-2 md:mb-3">
+                                    <div class="flex text-accent-orange text-xs md:text-sm">
                                         <i class="fas fa-star"></i>
                                         <i class="fas fa-star"></i>
                                         <i class="fas fa-star"></i>
                                         <i class="fas fa-star"></i>
                                         <i class="fas fa-star-half-alt"></i>
-    </div>
+                                    </div>
                                     <span class="text-gray-500 text-xs">(4.5)</span>
-</div>
+                                </div>
                                 <?php if (!empty($livro['isbn'])): ?>
-                                    <p class="text-gray-500 text-xs mb-3">ISBN: <?php echo htmlspecialchars($livro['isbn']); ?></p>
+                                    <p class="text-gray-500 text-xs mb-2 md:mb-3">ISBN: <?php echo htmlspecialchars($livro['isbn']); ?></p>
                                 <?php endif; ?>
                                 
                                 <!-- Preço -->
                                 <div class="text-center">
-                                    <span class="text-accent-orange font-bold text-lg">
-                                        €10
+                                    <span class="text-accent-orange font-bold text-base md:text-lg">
+                                        €5
                                     </span>
                                 </div>
                             </div>
-                    </div>
+                        </div>
                 <?php endforeach; ?>
             </div>
             <?php else: ?>
@@ -1104,61 +1052,55 @@ $textos = [
 
 
     <!-- Newsletter Section -->
-    <section class="py-16 bg-gradient-to-r from-accent-orange to-light-orange">
+    <section class="py-12 md:py-16 bg-gradient-to-r from-accent-orange to-light-orange">
         <div class="container mx-auto px-4 text-center">
             <div class="max-w-3xl mx-auto">
-                <h2 class="text-3xl md:text-4xl font-playfair font-bold text-white mb-4">
+                <h2 class="text-2xl md:text-3xl lg:text-4xl font-playfair font-bold text-white mb-3 md:mb-4">
                     <?php echo ($idioma === 'pt') ? 'Mantenha-se Atualizado' : 'Stay Updated'; ?>
                 </h2>
-                <p class="text-xl text-white/90 mb-8">
+                <p class="text-base md:text-xl text-white/90 mb-6 md:mb-8 px-4">
                     <?php echo ($idioma === 'pt') ? 'Receba as últimas novidades, lançamentos e ofertas especiais diretamente no seu email' : 'Get the latest news, releases and special offers delivered directly to your email'; ?>
                 </p>
-                <div class="flex flex-col sm:flex-row gap-4 max-w-lg mx-auto mb-6">
+                <div class="flex flex-col sm:flex-row gap-3 md:gap-4 max-w-lg mx-auto mb-4 md:mb-6">
                     <input type="email" placeholder="<?php echo ($idioma === 'pt') ? 'Seu endereço de email' : 'Your email address'; ?>" 
-                           class="flex-1 px-6 py-4 rounded-xl border-0 focus:ring-2 focus:ring-white/50 focus:outline-none text-lg">
-                    <button class="bg-white text-accent-orange px-8 py-4 rounded-xl font-semibold hover:bg-gray-100 transition-all duration-300 shadow-lg">
+                           class="flex-1 px-4 md:px-6 py-3 md:py-4 rounded-xl border-0 focus:ring-2 focus:ring-white/50 focus:outline-none text-base md:text-lg">
+                    <button class="bg-white text-accent-orange px-6 md:px-8 py-3 md:py-4 rounded-xl font-semibold hover:bg-gray-100 transition-all duration-300 shadow-lg">
                         <?php echo ($idioma === 'pt') ? 'Inscrever-se' : 'Subscribe'; ?>
-		</button>
-		</div>
-                <p class="text-white/70 text-sm">
+                    </button>
+                </div>
+                <p class="text-white/70 text-xs md:text-sm px-4">
                     <?php echo ($idioma === 'pt') ? 'Prometemos não enviar spam. Cancele a inscrição a qualquer momento.' : 'We promise not to spam. Unsubscribe at any time.'; ?>
                 </p>
-		</div>
-    </div>
+            </div>
+        </div>
     </section>
 
     <!-- Poemário Section -->
-    <section class="py-16">
+    <section class="py-12 md:py-16">
         <div class="container mx-auto px-4">
-            <div class="text-center mb-12">
-                <h2 class="text-3xl md:text-4xl font-playfair font-bold text-text-light mb-4">
+            <div class="text-center mb-8 md:mb-12">
+                <h2 class="text-2xl md:text-3xl lg:text-4xl font-playfair font-bold text-text-light mb-3 md:mb-4">
                     <?php echo ($idioma === 'pt') ? 'POEMÁRIO' : 'POETRY COLLECTION'; ?>
                 </h2>
-                <p class="text-text-gray max-w-2xl mx-auto mb-8">
+                <p class="text-sm md:text-base text-text-gray max-w-2xl mx-auto mb-6 md:mb-8 px-4">
                     <?php echo ($idioma === 'pt') ? 'Uma seleção de poemas publicados' : 'A selection of published poems'; ?>
                 </p>
                 
                 <!-- Player de Música -->
-                <div class="bg-black/80 backdrop-blur-sm rounded-xl p-4 max-w-xs mx-auto border border-accent-orange/20">
-                    <div class="flex items-center justify-center space-x-3 mb-3">
-                        
-                        
-                    </div>
-                    
-                    <audio id="poetryMusic" controls class="w-full h-8">
+                <div class="bg-black/80 backdrop-blur-sm rounded-xl p-3 md:p-4 max-w-xs mx-auto border border-accent-orange/20">
+                    <audio id="poetryMusic" controls class="w-full h-8 md:h-10">
                         <source src="ficheiro/musicas/1.mp3" type="audio/mpeg">
                         <source src="ficheiro/musicas/2.mp3" type="audio/mpeg">
                         <source src="ficheiro/musicas/3.mp3" type="audio/mpeg">
                     </audio>
-                    
-                    <div class="flex items-center justify-center space-x-1 mt-2">
-                        
-                       
-                    </div>
                 </div>
             </div>
 
-            <?php if (!empty($poemas)): ?>
+            <?php 
+            // Inicializar variável total_slides antes do uso
+            $total_slides = 1;
+            if (!empty($poemas)): 
+            ?>
             <div class="poems-carousel">
                 <?php 
                 $poemas_por_slide = 6;
@@ -1298,9 +1240,6 @@ $textos = [
                     <a href="#books" class="text-text-gray hover:text-accent-orange transition-colors duration-300">
                         <?php echo ($idioma === 'pt') ? 'Livros' : 'Books'; ?>
                     </a>
-                    <a href="#categories" class="text-text-gray hover:text-accent-orange transition-colors duration-300">
-                        <?php echo ($idioma === 'pt') ? 'Categorias' : 'Categories'; ?>
-                    </a>
                 </div>
             </div>
             
@@ -1377,10 +1316,45 @@ $textos = [
         
         // Observar todos os elementos com classes de animação
         document.addEventListener('DOMContentLoaded', () => {
+            // Mobile menu toggle
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            
+            if (mobileMenuBtn && mobileMenu) {
+                mobileMenuBtn.addEventListener('click', () => {
+                    mobileMenu.classList.toggle('hidden');
+                    const icon = mobileMenuBtn.querySelector('i');
+                    if (mobileMenu.classList.contains('hidden')) {
+                        icon.classList.remove('fa-times');
+                        icon.classList.add('fa-bars');
+                    } else {
+                        icon.classList.remove('fa-bars');
+                        icon.classList.add('fa-times');
+                    }
+                });
+                
+                // Close menu when clicking on a link
+                const mobileMenuLinks = mobileMenu.querySelectorAll('a');
+                mobileMenuLinks.forEach(link => {
+                    link.addEventListener('click', () => {
+                        mobileMenu.classList.add('hidden');
+                        const icon = mobileMenuBtn.querySelector('i');
+                        icon.classList.remove('fa-times');
+                        icon.classList.add('fa-bars');
+                    });
+                });
+            }
+            
             const animatedElements = document.querySelectorAll('.fade-in-up, .fade-in-left, .fade-in-right, .scale-in');
             animatedElements.forEach(el => {
                 observer.observe(el);
             });
+            
+            // Função para detectar livro selecionado (baseado na URL ou estado)
+            function getSelectedBookId() {
+                // Pode ser implementado para detectar livro selecionado via URL ou localStorage
+                return null; // Por enquanto retorna null
+            }
             
             // Animação elegante para os cards dos livros
             const booksSection = document.getElementById('books');
@@ -1456,12 +1430,6 @@ $textos = [
                     
                     cardObserver.observe(card);
                 });
-                
-                // Função para detectar livro selecionado (baseado na URL ou estado)
-                function getSelectedBookId() {
-                    // Pode ser implementado para detectar livro selecionado via URL ou localStorage
-                    return null; // Por enquanto retorna null
-                }
                 
                 booksObserver.observe(booksSection);
             }
@@ -1544,7 +1512,6 @@ $textos = [
             // Funcionalidade de busca de livros
             const bookSearch = document.getElementById('bookSearch');
             const bookCards = document.querySelectorAll('.book-card');
-            const resultCount = document.getElementById('resultCount');
             
             if (bookSearch && bookCards.length > 0) {
                 bookSearch.addEventListener('input', (e) => {
@@ -1563,11 +1530,6 @@ $textos = [
                             card.style.display = 'none';
                         }
                     });
-                    
-                    // Atualizar contador de resultados
-                    if (resultCount) {
-                        resultCount.textContent = visibleCount;
-                    }
                     
                     // Mostrar mensagem quando não há resultados
                     if (visibleCount === 0 && searchTerm.length > 0) {

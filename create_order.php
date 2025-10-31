@@ -11,6 +11,15 @@ if (!isset($_SESSION['usuario_id'])) {
     exit();
 }
 
+// Validar que usuario_id é um inteiro válido (não sessão temporária)
+$usuario_id = $_SESSION['usuario_id'];
+if (!is_numeric($usuario_id) || strpos((string)$usuario_id, 'temp_') === 0 || $usuario_id <= 0) {
+    http_response_code(401);
+    echo json_encode(['success' => false, 'message' => 'ID de usuário inválido. Por favor, faça login novamente.']);
+    exit();
+}
+$usuario_id = (int)$usuario_id;
+
 // Verificar método POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -40,7 +49,7 @@ try {
     $description = $input['description'] ?? 'Compra de Livros';
     
     // Criar pedido no banco
-    $pedido_id = saveOrder($_SESSION['usuario_id'], $total, 'pending');
+    $pedido_id = saveOrder($usuario_id, $total, 'pending');
     
     if (!$pedido_id) {
         throw new Exception('Erro ao criar pedido');

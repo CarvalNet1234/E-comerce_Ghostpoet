@@ -1,20 +1,12 @@
 <?php
 session_start();
 
-// Verificar se é uma requisição POST
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: index.php');
-    exit();
-}
-
 // Configuração de idioma
-$idioma = isset($_POST['lang']) ? $_POST['lang'] : 'pt';
-if (!in_array($idioma, ['pt', 'en'])) {
-    $idioma = 'pt';
-}
+$idioma = $_SESSION['idioma'] ?? 'pt';
 
 // Carregar configuração do banco de dados
 require_once 'config/database.php';
+require_once 'user_functions.php';
 
 try {
     $db = Database::getInstance('main');
@@ -24,8 +16,8 @@ try {
     die("Erro ao acessar o banco de dados. Tente novamente mais tarde.");
 }
 
-// Obter ID do livro do POST ou GET
-$livro_id = isset($_POST['id']) ? (int)$_POST['id'] : (isset($_GET['id']) ? (int)$_GET['id'] : null);
+// Obter ID do livro do GET
+$livro_id = isset($_GET['id']) ? (int)$_GET['id'] : null;
 
 // Se não houver ID, buscar o primeiro livro disponível
 if (!$livro_id) {
@@ -59,6 +51,12 @@ if (!$livro) {
 $stmt = $pdo->prepare("SELECT * FROM livros ORDER BY id DESC");
 $stmt->execute();
 $todos_livros = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+// Verificar se o usuário pagou pelo livro atual (se logado)
+$usuario_pagou = false;
+if (isset($_SESSION['usuario_id'])) {
+    $usuario_pagou = usuarioPagouLivro($_SESSION['usuario_id'], $livro_id);
+}
 
 // Obter lista de capas disponíveis
 $capas_disponiveis = [
@@ -138,6 +136,16 @@ $textos = [
     <!-- Tailwind CSS já configurado via arquivo compilado -->
     
     <style>
+        /* Prevenir scroll horizontal */
+        html, body {
+            overflow-x: hidden;
+            max-width: 100vw;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
         /* 100% Dark theme */
         body {
             background: #000000;
@@ -210,15 +218,16 @@ $textos = [
         }
         
         .book-cover {
-            width: 100%;
-            max-width: 450px; /* Aumentado de 400px para 450px */
-            height: 580px; /* Aumentado de 500px para 580px */
+            max-width: 320px;
+            width: auto;
+            height: auto;
+            min-height: 280px;
             object-fit: contain;
             object-position: center;
             border-radius: 15px;
             transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
             background: white;
-            padding: 20px;
+            padding: 15px;
             box-sizing: border-box;
             image-rendering: -webkit-optimize-contrast;
             image-rendering: crisp-edges;
@@ -287,7 +296,7 @@ $textos = [
         /* Book Images - Replicado do index.php */
         .book-image {
             width: 100%;
-            height: 380px; /* Aumentado de 320px para 380px */
+            height: 380px;
             object-fit: contain;
             object-position: center;
             border-radius: 15px;
@@ -299,6 +308,13 @@ $textos = [
             image-rendering: crisp-edges;
             image-rendering: pixelated;
             filter: contrast(1.1) saturate(1.1);
+        }
+        
+        /* Cor diferente para livro selecionado */
+        .book-card.selected-book {
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.1), rgba(255, 140, 66, 0.05)) !important;
+            border: 2px solid #ff6b35 !important;
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3) !important;
         }
         
         .book-image:hover {
@@ -415,8 +431,10 @@ $textos = [
         /* Responsive Design for Mobile */
         @media (max-width: 768px) {
             .book-cover {
-                max-width: 350px; /* Aumentado de 300px para 350px */
-                height: 450px; /* Aumentado de 400px para 450px */
+                width: 100%;
+                max-width: none;
+                height: 380px;
+                min-height: 380px;
                 padding: 15px;
             }
             
@@ -487,9 +505,11 @@ $textos = [
         
         @media (max-width: 480px) {
             .book-cover {
-                max-width: 280px; /* Aumentado de 250px para 280px */
-                height: 380px; /* Aumentado de 320px para 380px */
-                padding: 10px;
+                width: 100%;
+                max-width: none;
+                height: 380px;
+                min-height: 380px;
+                padding: 15px;
             }
             
             .text-responsive {
@@ -649,13 +669,18 @@ $textos = [
 <body class="h-full orange-particles text-text-light" id="main-body">
     <!-- Header Simples -->
     <header class="bg-bg-card/95 backdrop-blur-sm shadow-lg border-b border-accent-orange/20 sticky top-0 z-50">
-        <div class="container mx-auto px-4 py-4">
+        <div class="container mx-auto px-4 py-3 md:py-4">
             <div class="flex items-center justify-between">
-                <div class="flex items-center space-x-4">
-                    <div class="w-12 h-12 rounded-lg flex items-center justify-center shadow-lg overflow-hidden">
+                <div class="flex items-center space-x-2 md:space-x-4">
+                    <div class="w-10 h-10 md:w-12 md:h-12 rounded-lg flex items-center justify-center shadow-lg overflow-hidden">
                         <img src="logotipo/logotipo.ico" alt="Ghost Poet Logo" class="w-full h-full object-contain">
                     </div>
                 </div>
+                
+                <!-- Mobile Menu Button -->
+                <button id="mobileMenuBtn" class="md:hidden text-text-light hover:text-accent-orange transition-colors p-2">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
                 
                 <nav class="hidden md:flex items-center space-x-8">
                     <a href="index.php" class="text-text-light hover:text-accent-orange transition-colors duration-300 font-medium">
@@ -667,7 +692,7 @@ $textos = [
                 </nav>
                 
                 <!-- Carrinho e Login -->
-                <div class="flex items-center space-x-4">
+                <div class="hidden md:flex items-center space-x-4">
                     <?php if (isset($_SESSION['usuario_id'])): ?>
                         <!-- Ícone do Carrinho -->
                         <a href="carrinho.php" class="relative text-text-light hover:text-accent-orange transition-colors duration-300">
@@ -688,15 +713,15 @@ $textos = [
                                 <i class="fas fa-chevron-down text-xs"></i>
                             </button>
                             
-                            <div class="absolute right-0 mt-2 w-48 bg-bg-card rounded-lg shadow-lg border border-accent-orange/20 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
+                            <div class="absolute right-0 top-full pt-2 w-48 bg-bg-card rounded-lg shadow-lg border border-accent-orange/20 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50">
                                 <div class="py-2">
                                     <a href="perfil.php" class="block px-4 py-2 text-text-light hover:bg-accent-orange hover:text-white transition-colors">
                                         <i class="fas fa-user mr-2"></i>
                                         <?php echo ($idioma === 'pt') ? 'Perfil' : 'Profile'; ?>
                                     </a>
-                                    <a href="pedidos.php" class="block px-4 py-2 text-text-light hover:bg-accent-orange hover:text-white transition-colors">
-                                        <i class="fas fa-box mr-2"></i>
-                                        <?php echo ($idioma === 'pt') ? 'Pedidos' : 'Orders'; ?>
+                                    <a href="minha_biblioteca.php" class="block px-4 py-2 text-text-light hover:bg-accent-orange hover:text-white transition-colors">
+                                        <i class="fas fa-book-reader mr-2"></i>
+                                        <?php echo ($idioma === 'pt') ? 'Minha Biblioteca' : 'My Library'; ?>
                                     </a>
                                     <a href="logout.php" class="block px-4 py-2 text-text-light hover:bg-accent-orange hover:text-white transition-colors">
                                         <i class="fas fa-sign-out-alt mr-2"></i>
@@ -713,13 +738,45 @@ $textos = [
                         </a>
                     <?php endif; ?>
                 </div>
-                
+            </div>
+            
+            <!-- Mobile Menu -->
+            <div id="mobileMenu" class="hidden md:hidden pb-4 border-t border-accent-orange/20 mt-2">
+                <nav class="flex flex-col space-y-3 mt-3">
+                    <a href="index.php" class="text-text-light hover:text-accent-orange transition-colors duration-300 font-medium py-2">
+                        <?php echo $textos[$idioma]['home']; ?>
+                    </a>
+                    <a href="index.php#books" class="text-text-light hover:text-accent-orange transition-colors duration-300 font-medium py-2">
+                        <?php echo ($idioma === 'pt') ? 'Livros' : 'Books'; ?>
+                    </a>
+                    <?php if (isset($_SESSION['usuario_id'])): ?>
+                        <a href="carrinho.php" class="text-text-light hover:text-accent-orange transition-colors duration-300 font-medium py-2 flex items-center justify-between">
+                            <span><i class="fas fa-shopping-cart mr-2"></i><?php echo ($idioma === 'pt') ? 'Carrinho' : 'Cart'; ?></span>
+                            <span id="mobileCartCount" class="bg-accent-orange text-white text-xs px-2 py-1 rounded-full">
+                                <?php echo obterContadorCarrinho($_SESSION['usuario_id']); ?>
+                            </span>
+                        </a>
+                        <a href="perfil.php" class="text-text-light hover:text-accent-orange transition-colors duration-300 font-medium py-2">
+                            <i class="fas fa-user mr-2"></i><?php echo ($idioma === 'pt') ? 'Perfil' : 'Profile'; ?>
+                        </a>
+                        <a href="minha_biblioteca.php" class="text-text-light hover:text-accent-orange transition-colors duration-300 font-medium py-2">
+                            <i class="fas fa-book-reader mr-2"></i><?php echo ($idioma === 'pt') ? 'Minha Biblioteca' : 'My Library'; ?>
+                        </a>
+                        <a href="logout.php" class="text-text-light hover:text-accent-orange transition-colors duration-300 font-medium py-2">
+                            <i class="fas fa-sign-out-alt mr-2"></i><?php echo ($idioma === 'pt') ? 'Sair' : 'Logout'; ?>
+                        </a>
+                    <?php else: ?>
+                        <a href="login.php" class="bg-accent-orange text-white px-4 py-2 rounded-lg hover:bg-light-orange transition-colors duration-300 text-center">
+                            <i class="fas fa-sign-in-alt mr-2"></i><?php echo ($idioma === 'pt') ? 'Login' : 'Login'; ?>
+                        </a>
+                    <?php endif; ?>
+                </nav>
             </div>
         </div>
     </header>
 
     <!-- Conteúdo Principal -->
-    <main class="container mx-auto px-4 py-12">
+    <main class="container mx-auto px-4 py-8 md:py-12">
         <!-- Breadcrumb -->
         <nav class="flex items-center space-x-2 text-sm mb-8">
             <a href="index.php" class="text-accent-orange hover:text-light-orange transition-colors duration-300">
@@ -732,24 +789,24 @@ $textos = [
         </nav>
 
             <!-- Seção Principal do Livro -->
-            <div class="mb-16 grid-responsive">
-                <div class="flex flex-col lg:flex-row gap-6 items-start">
-                    <!-- Capa do Livro (Esquerda) -->
-                    <div class="flex-shrink-0 w-full lg:w-auto flex justify-center lg:justify-start">
+            <div class="mb-8 md:mb-16">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-[30px] items-start">
+                    <!-- Capa do Livro (6/12 = 50%) -->
+                    <div class="w-full flex justify-center md:justify-start">
                         <img src="<?php echo getCapaByLanguage($livro, $idioma, $capas_disponiveis); ?>" 
                              alt="<?php echo ($idioma === 'pt') ? 'Capa do Livro' : 'Book Cover'; ?>" 
-                             class="book-cover w-48 h-64 object-cover rounded-lg shadow-2xl">
+                             class="book-cover rounded-lg shadow-2xl">
                     </div>
             
-                <!-- Informações do Livro (Direita) -->
-                <div class="flex-1 min-w-0">
+                <!-- Informações do Livro (6/12 = 50%) -->
+                <div class="w-full min-w-0">
                     <!-- Título do Livro -->
-                    <h1 class="text-2xl lg:text-3xl font-inter font-bold text-text-light mb-3 text-responsive text-animate">
+                    <h1 class="text-2xl md:text-3xl font-inter font-bold text-text-light mb-2 md:mb-3 text-responsive text-animate">
                         <?php echo ($idioma === 'pt') ? htmlspecialchars($livro['titulo_pt']) : htmlspecialchars($livro['titulo_en']); ?>
                     </h1>
                     
                     <!-- Informações em linha horizontal -->
-                    <div class="flex flex-wrap items-center gap-4 mb-4 text-sm">
+                    <div class="flex flex-wrap items-center gap-3 md:gap-4 mb-3 md:mb-4 text-sm">
                         <!-- ISBN -->
                         <div class="flex items-center space-x-1">
                             <span class="text-text-gray font-medium"><?php echo ($idioma === 'pt') ? 'ISBN:' : 'ISBN:'; ?></span>
@@ -776,8 +833,8 @@ $textos = [
                 </div>
                 
                 <!-- Sinopse -->
-                    <div class="mb-4">
-                        <h3 class="text-lg font-inter font-bold text-text-light mb-2 text-responsive-lg">
+                    <div class="mb-3 md:mb-4 mt-3 md:mt-0">
+                        <h3 class="text-base md:text-lg font-inter font-bold text-text-light mb-2 text-responsive-lg">
                         <?php echo $textos[$idioma]['synopsis']; ?>
                     </h3>
                         <div class="text-text-gray leading-relaxed text-sm">
@@ -792,16 +849,16 @@ $textos = [
                             $sinopse_short = strlen($sinopse) > 200 ? substr($sinopse, 0, 200) . '...' : $sinopse;
                             echo htmlspecialchars($sinopse_short);
                         ?>
-                </div>
-            </div>
+                        </div>
+                    </div>
             
                     <!-- Botões de Download normais -->
-                    <div class="flex flex-col sm:flex-row gap-3 mb-4">
-                        <button onclick="showDownloadMessage('PDF')" class="flex-1 bg-accent-orange text-white py-3 px-4 rounded-lg font-medium hover:bg-light-orange transition-all duration-300 flex items-center justify-center text-sm">
+                    <div class="flex flex-col gap-2 mb-3 md:mb-4">
+                        <button onclick="showDownloadMessage('PDF')" class="w-full md:w-64 bg-accent-orange text-white py-3 px-4 rounded-lg font-medium hover:bg-light-orange transition-all duration-300 flex items-center justify-center text-sm">
                             <i class="fas fa-file-pdf mr-2"></i>
                             <?php echo ($idioma === 'pt') ? 'Download PDF' : 'Download PDF'; ?>
                         </button>
-                        <button onclick="showDownloadMessage('ePub')" class="flex-1 bg-secondary-dark text-text-light py-3 px-4 rounded-lg font-medium border border-accent-orange/30 hover:bg-accent-orange hover:text-white transition-all duration-300 flex items-center justify-center text-sm">
+                        <button onclick="showDownloadMessage('ePub')" class="w-full md:w-64 bg-secondary-dark text-text-light py-3 px-4 rounded-lg font-medium border border-accent-orange/30 hover:bg-accent-orange hover:text-white transition-all duration-300 flex items-center justify-center text-sm">
                             <i class="fas fa-book-reader mr-2"></i>
                             <?php echo ($idioma === 'pt') ? 'Download ePub' : 'Download ePub'; ?>
                         </button>
@@ -824,8 +881,6 @@ $textos = [
                     </div>
                 </div>
             </div>
-        </div>
-
 
         <!-- Todos os Livros -->
         <?php if (!empty($todos_livros)): ?>
@@ -850,8 +905,14 @@ $textos = [
             </div>
             
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <?php foreach ($todos_livros as $index => $outro_livro): ?>
-                <div class="bg-gray-50 border border-gray-200 rounded-xl p-6 transition-all duration-500 transform hover:-translate-y-3 h-full flex flex-col shadow-lg hover:shadow-xl book-card <?php echo ($outro_livro['id'] == $livro_id) ? 'ring-2 ring-accent-orange' : ''; ?>" style="transition-delay: <?php echo $index * 0.1; ?>s;">
+                <?php 
+                foreach ($todos_livros as $index => $outro_livro):
+                    // Pular livros que o usuário já pagou
+                    if (isset($_SESSION['usuario_id']) && usuarioPagouLivro($_SESSION['usuario_id'], $outro_livro['id'])) {
+                        continue;
+                    }
+                ?>
+                <div class="bg-gray-50 border border-gray-200 rounded-xl p-6 transition-all duration-500 transform hover:-translate-y-3 h-full flex flex-col shadow-lg hover:shadow-xl book-card <?php echo ($outro_livro['id'] == $livro_id) ? 'selected-book' : ''; ?>" style="transition-delay: <?php echo $index * 0.1; ?>s;">
                     <div class="text-center mb-4 flex-grow">
                         <?php if ($outro_livro['id'] != $livro_id): ?>
                         <form method="POST" action="book-details.php" class="block">
@@ -888,28 +949,48 @@ $textos = [
                         <p class="text-white text-xs mb-3">ISBN: <?php echo htmlspecialchars($outro_livro['isbn']); ?></p>
                         <?php endif; ?>
                         
+                        <?php 
+                        // Verificar se usuário pagou por este livro
+                        $livro_pago = false;
+                        if (isset($_SESSION['usuario_id'])) {
+                            $livro_pago = usuarioPagouLivro($_SESSION['usuario_id'], $outro_livro['id']);
+                        }
+                        ?>
+                        
+                        <?php if (!$livro_pago): ?>
                         <div class="text-center">
                             <span class="text-accent-orange font-bold text-lg">
-                                €10
+                                €5
                             </span>
-                            <?php if ($outro_livro['id'] == $livro_id): ?>
-                            <div class="mt-2">
-                                <span class="bg-accent-orange text-white px-3 py-1 rounded-full text-xs font-medium">
-                                    <?php echo ($idioma === 'pt') ? 'Atual' : 'Current'; ?>
+                        </div>
+                        <?php endif; ?>
+                        
+                        <?php if ($outro_livro['id'] == $livro_id): ?>
+                        <div class="mt-2 text-center">
+                            <span class="bg-accent-orange text-white px-3 py-1 rounded-full text-xs font-medium">
+                                <?php echo ($idioma === 'pt') ? 'Atual' : 'Current'; ?>
+                            </span>
+                        </div>
+                        <?php endif; ?>
+                        
+                        <!-- Ícone de Carrinho ou Badge PAGO -->
+                        <div class="mt-4 flex justify-center">
+                            <?php if ($livro_pago): ?>
+                                <!-- Badge PAGO -->
+                                <span class="bg-green-600 text-white px-4 py-2 rounded-full text-xs font-semibold flex items-center">
+                                    <i class="fas fa-check-circle mr-1"></i>
+                                    <?php echo ($idioma === 'pt') ? 'PAGO' : 'PAID'; ?>
                                 </span>
-                            </div>
+                            <?php else: ?>
+                                <!-- Botão Carrinho -->
+                                <button onclick="addToCartDirect(<?php echo $outro_livro['id']; ?>, event)" 
+                                        class="w-10 h-10 bg-accent-orange text-primary rounded-full hover:bg-light-orange transition-all duration-300 flex items-center justify-center shadow-lg hover:shadow-xl hover:scale-110"
+                                        title="<?php echo ($idioma === 'pt') ? 'Adicionar ao Carrinho' : 'Add to Cart'; ?>"
+                                        data-livro-id="<?php echo $outro_livro['id']; ?>">
+                                    <i class="fas fa-shopping-cart text-sm"></i>
+                                </button>
                             <?php endif; ?>
                         </div>
-                        
-                        <!-- Ícone de Carrinho -->
-                        <div class="mt-4 flex justify-center text-orange-500">
-    <button onclick="addToCartDirect(<?php echo $outro_livro['id']; ?>, event)" 
-            class="w-10 h-10 bg-accent-orange text-primary rounded-full hover:bg-light-orange transition-all duration-300 flex items-center justify-center shadow-lg hover:shadow-xl hover:scale-110"
-            title="<?php echo ($idioma === 'pt') ? 'Adicionar ao Carrinho' : 'Add to Cart'; ?>"
-            data-livro-id="<?php echo $outro_livro['id']; ?>">
-        <i class="fas fa-shopping-cart text-sm"></i>
-    </button>
-</div>
 
                     </div>
                 </div>
@@ -992,7 +1073,7 @@ $textos = [
                         <span class="text-text-light font-medium">
                             <?php echo ($idioma === 'pt') ? 'Valor Anual:' : 'Annual Amount:'; ?>
                         </span>
-                        <span class="text-accent-orange font-bold">€10.00</span>
+                        <span class="text-accent-orange font-bold">€5.00</span>
                     </div>
                     
                     <div class="flex items-center justify-between p-3 bg-secondary-dark rounded-lg">
@@ -1006,7 +1087,7 @@ $textos = [
                         <span class="text-text-light font-bold">
                             <?php echo ($idioma === 'pt') ? 'Total:' : 'Total:'; ?>
                         </span>
-                        <span class="text-accent-orange font-bold text-lg">€10.60</span>
+                        <span class="text-accent-orange font-bold text-lg">€5.60</span>
                     </div>
                 </div>
                 
@@ -1073,7 +1154,7 @@ $textos = [
                         <span class="text-text-light font-medium">
                             <?php echo ($idioma === 'pt') ? 'Valor:' : 'Amount:'; ?>
                         </span>
-                        <span class="text-accent-orange font-bold text-lg">€10.00</span>
+                        <span class="text-accent-orange font-bold text-lg">€5.00</span>
                     </div>
                     
                     <div class="flex space-x-3">
@@ -1108,6 +1189,35 @@ $textos = [
 
         // Observar todos os elementos com classes de animação
         document.addEventListener('DOMContentLoaded', () => {
+            // Mobile menu toggle
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            
+            if (mobileMenuBtn && mobileMenu) {
+                mobileMenuBtn.addEventListener('click', () => {
+                    mobileMenu.classList.toggle('hidden');
+                    const icon = mobileMenuBtn.querySelector('i');
+                    if (mobileMenu.classList.contains('hidden')) {
+                        icon.classList.remove('fa-times');
+                        icon.classList.add('fa-bars');
+                    } else {
+                        icon.classList.remove('fa-bars');
+                        icon.classList.add('fa-times');
+                    }
+                });
+                
+                // Close menu when clicking on a link
+                const mobileMenuLinks = mobileMenu.querySelectorAll('a');
+                mobileMenuLinks.forEach(link => {
+                    link.addEventListener('click', () => {
+                        mobileMenu.classList.add('hidden');
+                        const icon = mobileMenuBtn.querySelector('i');
+                        icon.classList.remove('fa-times');
+                        icon.classList.add('fa-bars');
+                    });
+                });
+            }
+            
             const animatedElements = document.querySelectorAll('.book-card, .text-animate, .download-btn, .payment-btn, .book-cover');
             animatedElements.forEach(el => {
                 observer.observe(el);
@@ -1475,7 +1585,7 @@ $textos = [
             
             // Adicionar diretamente ao carrinho
             const quantidade = 1;
-            const preco = 10.00;
+            const preco = 5.00;
             const url = `add_to_cart.php?livro_id=${livroId}&quantidade=${quantidade}&preco=${preco}`;
             
             fetch(url, {
@@ -1497,7 +1607,15 @@ $textos = [
                         cartCount.textContent = data.cart_count;
                     }
                 } else {
-                    alert('<?php echo ($idioma === 'pt') ? 'Erro: ' : 'Error: '; ?>' + data.message);
+                    // Verificar se precisa de login
+                    if (data.requires_login) {
+                        const confirmLogin = confirm('<?php echo ($idioma === 'pt') ? 'É necessário fazer login para adicionar itens ao carrinho. Deseja fazer login agora?' : 'You need to login to add items to cart. Do you want to login now?'; ?>');
+                        if (confirmLogin) {
+                            window.location.href = 'login.php?return=<?php echo urlencode($_SERVER['REQUEST_URI']); ?>';
+                        }
+                    } else {
+                        alert('<?php echo ($idioma === 'pt') ? 'Erro: ' : 'Error: '; ?>' + data.message);
+                    }
                 }
             })
             .catch(error => {
@@ -1517,7 +1635,7 @@ $textos = [
             }
             
             const quantidade = 1;
-            const preco = 10.00;
+            const preco = 5.00;
             
             // Usar GET para facilitar teste via URL
             const url = `add_to_cart.php?livro_id=${currentBookId}&quantidade=${quantidade}&preco=${preco}`;
@@ -1616,10 +1734,13 @@ $textos = [
                 <p id="notificationMessage" class="text-lg text-black mb-6 font-medium">
                     <!-- Mensagem será inserida aqui -->
                 </p>
-                <button onclick="closeNotificationModal()" 
-                        class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors font-semibold">
-                    <?php echo ($idioma === 'pt') ? 'OK' : 'OK'; ?>
-                </button>
+                <div class="flex items-center justify-center gap-3">
+                    <button id="notificationPrimary" class="hidden bg-orange-600 text-white px-6 py-2 rounded-lg hover:bg-orange-700 transition-colors font-semibold"></button>
+                    <button id="notificationClose" onclick="closeNotificationModal()" 
+                            class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors font-semibold">
+                        <?php echo ($idioma === 'pt') ? 'OK' : 'OK'; ?>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -1753,14 +1874,49 @@ $textos = [
         #confirmModal .bg-white {
             pointer-events: auto !important;
         }
+        
+        /* Fix dropdown menu - preencher gap invisível */
+        .relative.group::before {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            height: 0.5rem;
+            background: transparent;
+            z-index: 49;
+        }
     </style>
 
     <script>
+        // Contexto do livro atual para ações do modal
+        if (typeof window.currentBookId === 'undefined') {
+            window.currentBookId = null;
+        }
         
-        // Função para mostrar mensagem de download
+        // Função para mostrar mensagem de download ou processar download
         function showDownloadMessage(format) {
-            const message = '<?php echo ($idioma === 'pt') ? 'Você precisa adicionar o livro ao carrinho para ter acesso ao download.' : 'You need to add the book to cart to access the download.'; ?>';
+            <?php if ($usuario_pagou): ?>
+            // Usuário pagou - ativar download
+            const fileUrl = '<?php echo ($idioma === 'pt') ? 'livros/' : 'books/'; ?>' + format.toLowerCase() + '/' + <?php echo $livro_id; ?> + '.' + format.toLowerCase();
+            window.open(fileUrl, '_blank');
+            <?php else: ?>
+            // Usuário não pagou - mostrar mensagem e oferecer adicionar ao carrinho
+            window.currentBookId = <?php echo (int)$livro_id; ?>;
+            const message = '<?php echo ($idioma === 'pt') 
+                ? 'Para ter acesso ao PDF/ePub, adicione este livro ao carrinho e conclua a compra.' 
+                : 'To access PDF/ePub, add this book to cart and complete your purchase.'; ?>';
+            const primaryBtn = document.getElementById('notificationPrimary');
+            if (primaryBtn) {
+                primaryBtn.textContent = '<?php echo ($idioma === 'pt') ? 'Adicionar ao Carrinho' : 'Add to Cart'; ?>';
+                primaryBtn.classList.remove('hidden');
+                primaryBtn.onclick = function() {
+                    closeNotificationModal();
+                    addToCartDirect(window.currentBookId);
+                };
+            }
             showNotificationModal('info', message);
+            <?php endif; ?>
         }
         
         // Função para mostrar modal de notificação
@@ -1787,13 +1943,29 @@ $textos = [
                     icon.innerHTML = '<i class="fas fa-info-circle text-blue-600"></i>';
             }
             
+            // Reset do botão primário por padrão
+            const primaryBtn = document.getElementById('notificationPrimary');
+            if (primaryBtn) {
+                // Se ninguém configurou antes de abrir, mantém oculto
+                if (primaryBtn.classList.contains('hidden') === false && !primaryBtn.textContent) {
+                    primaryBtn.classList.add('hidden');
+                }
+            }
             messageElement.textContent = message;
             modal.classList.remove('hidden');
         }
         
         // Função para fechar modal de notificação
         function closeNotificationModal() {
-            document.getElementById('notificationModal').classList.add('hidden');
+            const modal = document.getElementById('notificationModal');
+            modal.classList.add('hidden');
+            // Limpar estado do botão primário após fechar
+            const primaryBtn = document.getElementById('notificationPrimary');
+            if (primaryBtn) {
+                primaryBtn.classList.add('hidden');
+                primaryBtn.textContent = '';
+                primaryBtn.onclick = null;
+            }
         }
     </script>
 </body>
